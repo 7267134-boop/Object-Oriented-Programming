@@ -1,605 +1,1041 @@
 /**
- * course-modals.js - מודאלים אינטראקטיביים לקורס תכנות מונחה עצמים (20906)
- * 1. מדריך ומפת האתר (כניסה ראשונה / יום 1)
- * 2. תזכורת הפצה ושיתוף מאגר הקורסים (אחרי 24 שעות ומחזורי כל 5 ימים)
- * מבוסס על localStorage מלא, ללא מעקב חיצוני, ועיצוב Glassmorphism תואם פלטת Squeak Purple & Fuchsia.
+ * ==============================================================================
+ * course-modals.js — מנוע ההדרכה והפצת הקורס
+ * תכנות מונחה עצמים (20906) • האוניברסיטה הפתוחה
+ * ==============================================================================
+ * 1. חלון מדריך ומפת האתר (מוצג אוטומטית בכניסה ראשונה אי-פעם לעמוד הראשי בלבד)
+ * 2. חלון שיתוף ומאגר הקורסים (מוצג בעמוד הראשי בלבד החל מ-24 שעות לאחר כניסה ראשונה וכל 5 ימים)
+ * מנוהל במלואו באמצעות localStorage ללא איסוף מידע וללא שרת.
+ * ==============================================================================
  */
 
 (function () {
-    const COURSE_ID = 'oop';
-    const COURSE_NAME = 'תכנות מונחה עצמים (20906)';
+    'use strict';
+
+    if (window.__OOP_MODALS_INITIALIZED__) return;
+    window.__OOP_MODALS_INITIALIZED__ = true;
+
+    const COURSE_URL = 'https://object-oriented-programming.pages.dev/';
     const PORTAL_URL = 'https://all-the-courses.pages.dev/';
 
-    const KEY_FIRST_VISIT = `${COURSE_ID}_modal_first_seen_ts`;
-    const KEY_DAY1_SHOWN = `${COURSE_ID}_welcome_modal_shown`;
-    const KEY_LAST_SHARE_POPUP = `${COURSE_ID}_last_share_popup_ts`;
+    const STORAGE_KEYS = {
+        FIRST_VISIT: 'oop_modal_first_seen_ts',
+        WELCOME_SHOWN: 'oop_welcome_modal_shown',
+        SHARE_LAST_SHOWN: 'oop_last_share_popup_ts'
+    };
 
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-    const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
+    const FIVE_DAYS_MS = 5 * ONE_DAY_MS;
 
-    // Injected styles
-        function isMainPage() {
+    let activeWelcomeEscHandler = null;
+    let activeShareEscHandler = null;
+
+    function isMainPage() {
         try {
-            const path = (window.location.pathname || '').toLowerCase().replace(/\\/g, '/');
-            const segments = path.split('/').filter(Boolean);
+            const pathname = (window.location.pathname || '').toLowerCase().replace(/\\/g, '/');
+            if (pathname === '' || pathname === '/' || pathname.endsWith('/')) return true;
+            const segments = pathname.split('/').filter(Boolean);
             if (segments.length === 0) return true;
             const lastSegment = segments[segments.length - 1];
-            return lastSegment === '' || lastSegment === 'index.html' || lastSegment === 'index';
+            return lastSegment === 'index.html' || lastSegment === 'index.htm' || lastSegment === 'index';
         } catch (e) {
-            return true;
+            return false;
         }
     }
 
-function injectStyles() {
-        if (document.getElementById(`${COURSE_ID}-modals-style`)) return;
-        const style = document.createElement('style');
-        style.id = `${COURSE_ID}-modals-style`;
-        style.textContent = `
-            .oop-modal-overlay {
+    function isStorageAvailable() {
+        try {
+            const testKey = '__oop_ls_test__';
+            localStorage.setItem(testKey, '1');
+            localStorage.removeItem(testKey);
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function injectStyles() {
+        if (document.getElementById('oop-modals-styles')) return;
+
+        const styleEl = document.createElement('style');
+        styleEl.id = 'oop-modals-styles';
+        styleEl.textContent = `
+            @keyframes oopFadeInBackdrop {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+            @keyframes oopScaleInModal {
+                from { opacity: 0; transform: scale(0.94) translateY(16px); }
+                to { opacity: 1; transform: scale(1) translateY(0); }
+            }
+            @keyframes oopToastSlide {
+                from { opacity: 0; transform: translate(-50%, -20px); }
+                to { opacity: 1; transform: translate(-50%, 0); }
+            }
+
+            .oop-backdrop {
                 position: fixed;
                 inset: 0;
-                z-index: 99999;
-                background: rgba(7, 22, 44, 0.7);
+                background: rgba(15, 23, 42, 0.72);
                 backdrop-filter: blur(4px);
                 -webkit-backdrop-filter: blur(4px);
+                z-index: 99999;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                padding: 1rem;
+                padding: 16px;
                 opacity: 0;
-                pointer-events: none;
-                transition: opacity 0.3s ease;
-            }
-            .oop-modal-overlay.active {
-                opacity: 1;
-                pointer-events: auto;
-            }
-            .oop-modal-card {
-                background: #ffffff !important;
-                color: #0f172a !important;
-                border: 1.5px solid #e9d5ff;
-                border-radius: 1.5rem;
-                box-shadow: 0 25px 50px -12px rgba(147, 51, 234, 0.22), 0 0 0 1px #e9d5ff;
-                max-width: 44rem;
-                width: 100%;
-                max-height: 90vh;
-                display: flex;
-                flex-direction: column;
-                transform: scale(0.96);
-                transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+                animation: oopFadeInBackdrop 0.25s ease-out forwards;
+                font-family: 'Heebo', 'Rubik', system-ui, -apple-system, sans-serif;
                 direction: rtl;
                 text-align: right;
-                overflow: hidden;
-                font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Heebo', sans-serif;
+                box-sizing: border-box;
                 -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
             }
-            .oop-modal-overlay.active .oop-modal-card {
-                transform: scale(1);
+            .oop-backdrop * {
+                box-sizing: border-box;
             }
-            .oop-modal-header {
-                padding: 1.25rem 1.5rem;
-                border-bottom: 1px solid #e9d5ff;
+
+            .oop-modal-card {
+                position: relative;
+                width: 100%;
+                background: #ffffff;
+                color: #0f172a;
+                border: 1.5px solid #e9d5ff;
+                border-radius: 22px;
+                box-shadow: 0 24px 54px -12px rgba(15, 23, 42, 0.42), 0 0 28px rgba(147, 51, 234, 0.22);
+                display: flex;
+                flex-direction: column;
+                max-height: 88vh;
+                opacity: 0;
+                animation: oopScaleInModal 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+                overflow: hidden;
+            }
+            .oop-modal-card.welcome-size {
+                max-width: 800px;
+            }
+            .oop-modal-card.share-size {
+                max-width: 560px;
+            }
+
+            .oop-close-btn {
+                position: absolute;
+                top: 14px;
+                left: 14px;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: #f1f5f9;
+                border: 1px solid #cbd5e1;
+                color: #334155;
+                font-size: 17px;
+                font-weight: 700;
+                line-height: 1;
+                cursor: pointer;
                 display: flex;
                 align-items: center;
-                justify-content: space-between;
+                justify-content: center;
+                transition: all 0.2s ease;
+                z-index: 10;
+            }
+            .oop-close-btn:hover {
+                background: #ef4444;
+                color: #ffffff;
+                border-color: #ef4444;
+                transform: rotate(90deg);
+            }
+
+            .oop-header {
+                padding: 20px 26px 14px 56px;
+                border-bottom: 1px solid #e9d5ff;
                 background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%);
+                position: relative;
+                flex-shrink: 0;
             }
-            .oop-modal-body {
-                padding: 1.25rem 1.5rem;
+            .oop-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 12px;
+                border-radius: 9999px;
+                font-size: 12.5px;
+                font-weight: 800;
+                background: #faf5ff;
+                color: #7e22ce;
+                border: 1px solid #e9d5ff;
+                margin-bottom: 8px;
+            }
+            .oop-title {
+                margin: 0 0 4px 0;
+                font-size: 20px;
+                font-weight: 900;
+                color: #7e22ce;
+                line-height: 1.3;
+            }
+            .oop-subtitle {
+                margin: 0;
+                font-size: 13.5px;
+                color: #475569;
+                line-height: 1.45;
+            }
+
+            .oop-body {
+                padding: 18px 26px;
                 overflow-y: auto;
-                flex: 1;
+                -webkit-overflow-scrolling: touch;
+                flex-grow: 1;
             }
-            .oop-accordion-item {
+
+            .oop-guide-card {
+                background: linear-gradient(135deg, #faf5ff 0%, #ffffff 100%);
+                border: 1px solid #e9d5ff;
+                border-radius: 14px;
+                padding: 14px 16px;
+                margin-bottom: 16px;
+            }
+            .oop-guide-title {
+                font-size: 14.5px;
+                font-weight: 800;
+                color: #7e22ce;
+                margin-bottom: 4px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .oop-guide-text {
+                font-size: 13.5px;
+                color: #334155;
+                line-height: 1.55;
+                margin: 0;
+            }
+
+            .oop-acc-container {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                margin-bottom: 10px;
+            }
+            .oop-acc-item {
                 border: 1.5px solid #e2e8f0;
-                border-radius: 0.85rem;
-                margin-bottom: 0.65rem;
-                overflow: hidden;
                 background: #ffffff;
+                border-radius: 14px;
                 transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+                overflow: hidden;
+                flex-shrink: 0;
             }
-            .oop-accordion-item:hover {
+            .oop-acc-item:hover {
                 border-color: #e9d5ff;
                 background: #faf5ff;
-                box-shadow: 0 4px 14px rgba(147, 51, 234, 0.22);
+                box-shadow: 0 4px 14px rgba(147, 51, 234, 0.16);
             }
-            .oop-accordion-item.open {
+            .oop-acc-item.open {
                 border-color: #9333ea;
-                box-shadow: 0 4px 18px rgba(147, 51, 234, 0.22);
-            }
-            .oop-accordion-header {
-                width: 100%;
-                padding: 0.85rem 1.15rem;
+                box-shadow: 0 4px 18px rgba(147, 51, 234, 0.18);
                 background: #ffffff;
-                border: none;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                cursor: pointer;
-                font-weight: 700;
-                font-size: 0.92rem;
-                color: #0f172a;
-                transition: background 0.15s ease;
             }
-            .oop-accordion-header:hover {
+            .oop-acc-header {
+                width: 100%;
+                background: none;
+                border: none;
+                padding: 13px 16px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                cursor: pointer;
+                text-align: right;
+                gap: 12px;
+                font-family: inherit;
+            }
+            .oop-acc-header-left {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                flex: 1;
+                min-width: 0;
+            }
+            .oop-acc-icon {
+                font-size: 20px;
+                width: 38px;
+                height: 38px;
+                border-radius: 10px;
+                background: #faf5ff;
+                border: 1px solid #e9d5ff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+            .oop-acc-header-text {
+                flex: 1;
+                min-width: 0;
+            }
+            .oop-acc-name {
+                font-size: 14.5px;
+                font-weight: 800;
+                color: #0f172a;
+                line-height: 1.35;
+                margin-bottom: 2px;
+            }
+            .oop-acc-item.open .oop-acc-name {
+                color: #7e22ce;
+            }
+            .oop-acc-snippet {
+                font-size: 12.5px;
+                color: #64748b;
+                line-height: 1.4;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .oop-acc-chevron {
+                font-size: 12px;
+                color: #94a3b8;
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: transform 0.25s ease, color 0.2s ease, background 0.2s ease;
+                flex-shrink: 0;
+            }
+            .oop-acc-item.open .oop-acc-chevron {
+                transform: rotate(180deg);
+                color: #9333ea;
                 background: #faf5ff;
             }
-            .oop-accordion-content {
+
+            .oop-acc-content {
                 display: none;
-                padding: 0.85rem 1.15rem 1rem 1.15rem;
-                background: #f8fafc;
-                border-top: 1px dashed #e9d5ff;
-                font-size: 0.875rem;
-                line-height: 1.6;
-                color: #334155;
+                padding: 0 18px 16px 18px;
+                animation: oopFadeInBackdrop 0.2s ease-out forwards;
             }
-            .oop-accordion-content.open {
+            .oop-acc-item.open .oop-acc-content {
                 display: block;
-                animation: oopFadeDown 0.2s ease forwards;
             }
-            @keyframes oopFadeDown {
-                from { opacity: 0; transform: translateY(-4px); }
-                to { opacity: 1; transform: translateY(0); }
+            .oop-acc-desc {
+                font-size: 13.5px;
+                color: #0f172a;
+                line-height: 1.65;
+                padding-top: 12px;
+                border-top: 1px dashed #e9d5ff;
             }
-            .oop-copy-toast {
+            .oop-acc-desc code {
+                background: #f1f5f9;
+                padding: 1px 5px;
+                border-radius: 5px;
+                font-size: 12px;
+                color: #0f172a;
+                direction: ltr;
+                unicode-bidi: isolate;
+            }
+            .oop-acc-tags {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                margin: 12px 0 8px 0;
+            }
+            .oop-tag {
+                font-size: 11.5px;
+                font-weight: 700;
+                background: #faf5ff;
+                color: #7e22ce;
+                border: 1px solid #e9d5ff;
+                padding: 2px 10px;
+                border-radius: 9999px;
+            }
+            .oop-acc-action-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 12.5px;
+                font-weight: 800;
+                color: #ffffff;
+                background: #9333ea;
+                padding: 7px 14px;
+                border-radius: 9px;
+                text-decoration: none;
+                margin-top: 6px;
+                transition: background 0.15s ease, transform 0.15s ease;
+            }
+            .oop-acc-action-btn:hover {
+                background: #7e22ce;
+                transform: translateX(-2px);
+            }
+
+            .oop-footer {
+                padding: 14px 26px;
+                border-top: 1px solid #e2e8f0;
+                background: #f8fafc;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+                flex-shrink: 0;
+            }
+            .oop-footer-notice {
+                font-size: 12.5px;
+                color: #475569;
+                font-weight: 600;
+                line-height: 1.45;
+                flex: 1;
+                min-width: 200px;
+            }
+            .oop-btn-row {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+            }
+            .oop-btn-primary {
+                background: #9333ea;
+                color: #ffffff;
+                border: none;
+                padding: 8px 18px;
+                border-radius: 10px;
+                font-size: 13.5px;
+                font-weight: 800;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                text-decoration: none;
+                transition: background 0.15s ease, transform 0.15s ease;
+            }
+            .oop-btn-primary:hover {
+                background: #7e22ce;
+                transform: translateY(-1px);
+            }
+            .oop-btn-secondary {
+                background: #ffffff;
+                border: 1.5px solid #cbd5e1;
+                color: #334155;
+                padding: 8px 14px;
+                border-radius: 10px;
+                font-size: 13px;
+                font-weight: 700;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                text-decoration: none;
+                transition: all 0.15s ease;
+            }
+            .oop-btn-secondary:hover {
+                background: #f1f5f9;
+                border-color: #94a3b8;
+            }
+            .oop-btn-success {
+                background: #10b981 !important;
+                border-color: #10b981 !important;
+                color: #ffffff !important;
+            }
+
+            .oop-share-box {
+                background: #faf5ff;
+                border: 1.5px solid #e9d5ff;
+                border-radius: 14px;
+                padding: 14px 16px;
+                margin-bottom: 14px;
+            }
+            .oop-share-text {
+                margin: 0;
+                font-size: 13.5px;
+                color: #1e293b;
+                line-height: 1.6;
+                font-weight: 600;
+            }
+            .oop-share-hub-card {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                padding: 14px 16px;
+                background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+                border: 1.5px solid #bbf7d0;
+                border-radius: 14px;
+                flex-wrap: wrap;
+            }
+            .oop-hub-btn {
+                padding: 8px 16px;
+                background: #16a34a;
+                color: #ffffff;
+                text-decoration: none;
+                border-radius: 10px;
+                font-weight: 800;
+                font-size: 13px;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+                white-space: nowrap;
+                transition: background 0.15s ease, transform 0.15s ease;
+            }
+            .oop-hub-btn:hover {
+                background: #15803d;
+                transform: translateY(-1px);
+            }
+
+            .oop-toast {
                 position: fixed;
-                bottom: 2rem;
+                top: 24px;
                 left: 50%;
-                transform: translateX(-50%) translateY(20px);
+                transform: translateX(-50%);
                 background: #0f172a;
                 color: #ffffff;
-                padding: 0.75rem 1.5rem;
+                padding: 11px 22px;
                 border-radius: 9999px;
-                font-weight: 600;
-                font-size: 0.9rem;
-                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+                font-size: 13.5px;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
                 border: 1px solid #9333ea;
-                opacity: 0;
-                pointer-events: none;
-                transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
                 z-index: 100000;
+                animation: oopToastSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             }
-            .oop-copy-toast.show {
-                opacity: 1;
-                transform: translateX(-50%) translateY(0);
+
+            @media (max-width: 640px) {
+                .oop-header {
+                    padding: 18px 18px 12px 52px;
+                }
+                .oop-title {
+                    font-size: 17.5px;
+                }
+                .oop-body {
+                    padding: 14px 16px;
+                }
+                .oop-footer {
+                    padding: 12px 16px 16px 16px;
+                }
+                .oop-btn-row {
+                    flex-direction: column;
+                    width: 100%;
+                }
+                .oop-btn-primary, .oop-btn-secondary {
+                    width: 100%;
+                }
             }
         `;
-        document.head.appendChild(style);
+        document.head.appendChild(styleEl);
     }
 
-    // Modal 1: Day 1 Guide & Course Map
-    function buildWelcomeModal() {
-        if (document.getElementById('oop-welcome-modal')) return;
+    function showToast(message, emoji) {
+        const existing = document.querySelector('.oop-toast');
+        if (existing) existing.remove();
 
-        const overlay = document.createElement('div');
-        overlay.id = 'oop-welcome-modal';
-        overlay.className = 'oop-modal-overlay no-invert active';
+        const toast = document.createElement('div');
+        toast.className = 'oop-toast no-invert';
+        toast.innerHTML = `<span>${emoji || '✅'}</span><span>${message}</span>`;
+        document.body.appendChild(toast);
 
-        overlay.innerHTML = `
-            <div class="oop-modal-card">
-                <div class="oop-modal-header">
-                    <div style="display: flex; align-items: center; gap: 0.75rem;">
-                        <span style="font-size: 1.6rem;">🐭</span>
-                        <div>
-                            <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #7e22ce;">
-                                מדריך שימוש באתר • תכנות מונחה עצמים (Smalltalk & Squeak) (20906)
-                            </h3>
-                            <p style="margin: 0; font-size: 0.8rem; color: #475569; font-weight: 500;">
-                                המדריך המעשי לעולם ה-Pure OOP, סביבת Squeak ומפת הקורס
-                            </p>
-                        </div>
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.25s ease';
+            setTimeout(() => toast.remove(), 260);
+        }, 3000);
+    }
+
+    function copyCourseLink(btnElement) {
+        const handleSuccess = () => {
+            showToast('הקישור הועתק ללוח: ' + COURSE_URL, '📋');
+            if (btnElement) {
+                const origHtml = btnElement.innerHTML;
+                btnElement.classList.add('oop-btn-success');
+                btnElement.innerHTML = '<span>✓</span><span>הקישור הועתק!</span>';
+                setTimeout(() => {
+                    btnElement.classList.remove('oop-btn-success');
+                    btnElement.innerHTML = origHtml;
+                }, 2200);
+            }
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(COURSE_URL).then(handleSuccess).catch(() => {
+                fallbackCopy(COURSE_URL, handleSuccess);
+            });
+        } else {
+            fallbackCopy(COURSE_URL, handleSuccess);
+        }
+    }
+
+    function fallbackCopy(text, callback) {
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        textArea.style.position = 'fixed';
+        textArea.style.top = '-9999px';
+        textArea.style.left = '-9999px';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+            document.execCommand('copy');
+            if (callback) callback();
+        } catch (e) {
+            showToast('הקישור הישיר: ' + text, '🔗');
+        }
+        document.body.removeChild(textArea);
+    }
+
+    function removeWelcomeModal() {
+        if (activeWelcomeEscHandler) {
+            document.removeEventListener('keydown', activeWelcomeEscHandler);
+            activeWelcomeEscHandler = null;
+        }
+        const existing = document.getElementById('oop-welcome-backdrop');
+        if (existing) existing.remove();
+    }
+
+    function removeShareModal() {
+        if (activeShareEscHandler) {
+            document.removeEventListener('keydown', activeShareEscHandler);
+            activeShareEscHandler = null;
+        }
+        const existing = document.getElementById('oop-share-backdrop');
+        if (existing) existing.remove();
+    }
+
+    function createWelcomeModal() {
+        try { localStorage.setItem(STORAGE_KEYS.WELCOME_SHOWN, 'true'); } catch (e) {}
+
+        injectStyles();
+        removeWelcomeModal();
+
+        const backdrop = document.createElement('div');
+        backdrop.id = 'oop-welcome-backdrop';
+        backdrop.className = 'oop-backdrop no-invert';
+
+        backdrop.innerHTML = `
+            <div class="oop-modal-card welcome-size" role="dialog" aria-modal="true" aria-labelledby="oop-welcome-title">
+                <button type="button" class="oop-close-btn" id="oop-welcome-close-x" aria-label="סגור חלון">✕</button>
+
+                <div class="oop-header">
+                    <div class="oop-badge">
+                        <span>🐭</span>
+                        <span>מדריך התמצאות ולמידה בקורס</span>
                     </div>
-                    <button onclick="window.closeCourseWelcomeModal()" aria-label="סגירה"
-                        style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 9999px; width: 2.2rem; height: 2.2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #9333ea; font-size: 1.1rem; font-weight: bold; transition: all 0.2s ease;">
-                        ✕
-                    </button>
+                    <h2 class="oop-title" id="oop-welcome-title">תכנות מונחה עצמים (20906)</h2>
+                    <p class="oop-subtitle">מפת האתר העדכנית: פרקי הלימוד, סימולציות אינטראקטיביות, תרגול ומאגרי בחינות</p>
                 </div>
 
-                <div class="oop-modal-body">
-                    <div style="background: #faf5ff; border: 1.5px solid #e9d5ff; border-radius: 1rem; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
-                        <p style="margin: 0; font-size: 0.9rem; line-height: 1.55; color: #1e293b; font-weight: 600;">
-                            🧭 <strong>איך לעבוד עם האתר, מצבי הלימוד וכלי התרגול:</strong> כל הסעיפים מטה מוצגים כתיבות מכתב סגורות ומסודרות. לחצו על כל סעיף כדי לפתוח אותו ולקבל פירוט מלא על אופן הפעולה, הכלים והיתרונות המובנים בו:
+                <div class="oop-body">
+                    <div class="oop-guide-card">
+                        <div class="oop-guide-title">
+                            <span>🧭</span>
+                            <span>ברוכים הבאים! איך מפיקים את המקסימום מהאתר:</span>
+                        </div>
+                        <p class="oop-guide-text">
+                            כל אחד מ-5 הכלים והמרכזים מטה סגור ומסודר לנוחיותכם. לחצו על כל סעיף כדי לפתוח פירוט מלא ולקפוץ ישר לחלק הרלוונטי באתר:
                         </p>
                     </div>
 
-                    <div style="margin-bottom: 1rem;">
-                        <h4 style="margin: 0 0 0.65rem 0; font-size: 0.95rem; font-weight: 800; color: #0f172a;">
-                            🧭 מבנה האתר וארגז הכלים לקורס:
-                        </h4>
-
-                        <!-- פריט 1: פרקי הלימוד (סגור בהתחלה) -->
-                        <div class="oop-accordion-item" id="oop-accordion-item-1">
-                            <button class="oop-accordion-header" onclick="window.__oopToggleAcc(1)">
-                                <span>📚 1. פרקי הלימוד ואופן הלמידה המודולרי</span>
-                                <span id="oop-acc-arrow-1" style="font-size: 0.85rem; color: #9333ea; transition: transform 0.2s;">▼</span>
+                    <div class="oop-acc-container">
+                        <!-- פריט 1 (סגור בהתחלה) -->
+                        <div class="oop-acc-item" id="oop-acc-1">
+                            <button type="button" class="oop-acc-header" onclick="window.__oopToggleAcc(1)">
+                                <div class="oop-acc-header-left">
+                                    <div class="oop-acc-icon">📚</div>
+                                    <div class="oop-acc-header-text">
+                                        <div class="oop-acc-name">1. יחידה 0, 9 פרקי הליבה ו-3 מצבי הלימוד</div>
+                                        <div class="oop-acc-snippet">יחידת מבוא (0_intro.html) + 9 פרקים ב-Smalltalk ו-Squeak עם בורר מעמיק/בסיסי/מהיר</div>
+                                    </div>
+                                </div>
+                                <div class="oop-acc-chevron">▼</div>
                             </button>
-                            <div class="oop-accordion-content" id="oop-acc-content-1">
-                                <div style="font-size: 0.86rem; color: #334155; line-height: 1.6; margin-bottom: 0.75rem;">
-                                    9 פרקי לימוד מקיפים (מודל האובייקטים הטהור, תחביר Smalltalk וסביבת Squeak, שיגור הודעות, מחלקות וירושה, ההבדל בין self ל-super, בלוקים ופונקציות מסדר גבוה, אוספים Collections, ורפלקציה).
-                                    
-                                <div style="background: #faf5ff; border: 1.5px solid #e9d5ff; border-radius: 12px; padding: 12px 14px; margin: 10px 0;">
-                                    <strong style="color: #7e22ce; font-size: 14px; display: block; margin-bottom: 6px;">📑 מבנה הלימוד המודולרי:</strong>
-                                    <p style="margin: 0 0 8px 0; font-size: 13px; line-height: 1.55; color: #334155;">
-                                        הפרקים בנויים בלמידה מודולרית הדרגתית: מעבר מתפיסה עיונית, דרך פירוק מנגנונים ותרשימי זרימה, ועד תרגול מעשי של שאלות מבחן מוטמעות בכל נושא.
-                                    </p>
+                            <div class="oop-acc-content">
+                                <div class="oop-acc-desc">
+                                    מסלול למידה מובנה מיחידת הפתיחה <a href="0_intro.html" style="color: #9333ea; font-weight: 700; text-decoration: underline;">0_intro.html</a> ועד <strong>9 פרקי הליבה</strong> (<code>20906_1.html</code>–<code>20906_9.html</code>):
+                (1) יסודות Pure OOP והמושג "עצם", (2) Squeak ופרויקט Quinto, (3) תחביר Smalltalk וסוגי הודעות, (4) מתודות, פרימיטיבים, בלוקים ו-SUnit, (5) מחלקה, הורשה, Traits ו-Method Lookup, (6) היררכיות הליבה ואוספים (Collections), (7) תכנון מבוזר וחידת 8 המלכות, (8) Morphic GUI, ו-(9) מודל 5 הרמות של Metaclass ורפלקציה.
+                <div style="background: #faf5ff; border: 1.5px solid #e9d5ff; border-radius: 12px; padding: 10px 14px; margin-top: 8px;">
+                    <strong style="color: #7e22ce; font-size: 13px; display: block; margin-bottom: 4px;">🎚️ 3 מצבי הלימוד בראש סרגל הצד:</strong>
+                    <span style="font-size: 12.5px; color: #1e293b;"><strong>📚 מעמיק</strong> (לימוד מלא והדגמות קוד) • <strong>📖 בסיסי</strong> (הגדרות ליבה וטבלאות לממ"נים) • <strong>⚡ מהיר</strong> (ריענון זריז למבחן).</span>
+                </div>
                                 </div>
+                                <div class="oop-acc-tags">
+                                    <span class="oop-tag">יחידה 0 + 9 פרקים</span>
+                                    <span class="oop-tag">Smalltalk & Squeak</span>
+                                    <span class="oop-tag">3 מצבי לימוד</span>
                                 </div>
-                                <div style="display: flex; justify-content: flex-end;">
-                                    <a href="20906_1.html" style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 700; color: #ffffff; background: #9333ea; padding: 0.35rem 0.85rem; border-radius: 0.5rem; text-decoration: none;">
-                                        <span>כניסה לפרק 1: מודל האובייקטים והודעות</span>
-                                        <span>←</span>
-                                    </a>
-                                </div>
+                                <a href="20906_1.html" class="oop-acc-action-btn">
+                                    <span>כניסה לפרק 1: יסודות ה-OOP</span>
+                                    <span>←</span>
+                                </a>
                             </div>
                         </div>
 
-                        <!-- פריט 2: הסימולציות והעזרים (סגור בהתחלה) -->
-                        <div class="oop-accordion-item" id="oop-accordion-item-2">
-                            <button class="oop-accordion-header" onclick="window.__oopToggleAcc(2)">
-                                <span>🌊 2. הסימולציות והעזרים הגרפיים — מה לומדים מהם ואיך לתפעל</span>
-                                <span id="oop-acc-arrow-2" style="font-size: 0.85rem; color: #9333ea; transition: transform 0.2s;">▼</span>
+                        <!-- פריט 2 (סגור בהתחלה) -->
+                        <div class="oop-acc-item" id="oop-acc-2">
+                            <button type="button" class="oop-acc-header" onclick="window.__oopToggleAcc(2)">
+                                <div class="oop-acc-header-left">
+                                    <div class="oop-acc-icon">🌊</div>
+                                    <div class="oop-acc-header-text">
+                                        <div class="oop-acc-name">2. סימולציות ומעבדות גרפיות חיות</div>
+                                        <div class="oop-acc-snippet">סימולטור Method Lookup (self מול super), עצי מטה-מחלקות, 8 המלכות ו-Morphic</div>
+                                    </div>
+                                </div>
+                                <div class="oop-acc-chevron">▼</div>
                             </button>
-                            <div class="oop-accordion-content" id="oop-acc-content-2">
-                                <div style="font-size: 0.86rem; color: #334155; line-height: 1.6; margin-bottom: 0.75rem;">
-                                    העזרים הוויזואליים שזורים ישירות בתוך פרקי הלימוד:
-                                    <ul style="margin: 6px 0; padding-right: 18px; line-height: 1.6; font-size: 12.5px;">
-                                        <li><strong>🎯 מה הערך הפדגוגי שלהם:</strong> הסימולציות נועדו להמחיש את המנגנונים הדינמיים (התנהגות אלגוריתמים, תנועת נתונים ופרוטוקולים) שקשה לתפוס מטקסט סטטי בלבד.</li>
-                                        <li><strong>💡 איך ללמוד מהם נכון:</strong> אל תסתפקו בהתבוננות פסיבית! שנו פרמטרים, הזינו קלטים שונים, הריצו תהליכים צעד-אחר-צעד, ובדקו מקרי קצה כדי לראות את התגובה בזמן אמת.</li>
-                                        <li><strong>🔍 בקורס זה:</strong> סימולטור ויזואלי של מנגנון שיגור ההודעות (Message Dispatch) במעלה עץ ההורשה: המחשה חיה של ההבדל הקריטי בין self (חיפוש ממחלקת המקבל) ל-super (חיפוש ממחלקת האב).</li>
-                                    </ul>
+                            <div class="oop-acc-content">
+                                <div class="oop-acc-desc">
+                                    מעבדות אינטראקטיביות המשולבות בתוך פרקי הקורס:
+                <ul style="margin: 6px 0; padding-right: 18px; line-height: 1.6; font-size: 12.5px; color: #1e293b;">
+                    <li><strong>🎯 מה מודגם בקורס:</strong> מנגנון Method Lookup (ההבדל הקריטי בין <code>self</code> ל-<code>super</code> במעלה עץ ההורשה), עצי 5 הרמות של Metaclass, פתרון חידת 8 המלכות ב-Backtracking, וסביבות Smalltalk ו-Morphic.</li>
+                    <li><strong>💡 איך לעבוד איתן:</strong> הריצו את סימולטור ההודעות צעד-אחר-צעד ונסו מחלקות-אב וירושות שונות כדי לא ליפול במלכודות Dispatch בבחינה.</li>
+                </ul>
                                 </div>
-                                <div style="display: flex; justify-content: flex-end;">
-                                    <a href="20906_1.html" style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 700; color: #ffffff; background: #9333ea; padding: 0.35rem 0.85rem; border-radius: 0.5rem; text-decoration: none;">
-                                        <span>למעבדות בפרק הראשון</span>
-                                        <span>←</span>
-                                    </a>
+                                <div class="oop-acc-tags">
+                                    <span class="oop-tag">self מול super</span>
+                                    <span class="oop-tag">עצי Metaclass</span>
+                                    <span class="oop-tag">8 המלכות ו-Morphic</span>
                                 </div>
+                                <a href="20906_1.html" class="oop-acc-action-btn">
+                                    <span>למעבדות בפרק הראשון</span>
+                                    <span>←</span>
+                                </a>
                             </div>
                         </div>
 
-                        <!-- פריט 3: שאלות ופתרונות (סגור בהתחלה) -->
-                        <div class="oop-accordion-item" id="oop-accordion-item-3">
-                            <button class="oop-accordion-header" onclick="window.__oopToggleAcc(3)">
-                                <span>🎯 3. תרגול שאלות, מצבי הפתרון וניתוח מסיחים</span>
-                                <span id="oop-acc-arrow-3" style="font-size: 0.85rem; color: #9333ea; transition: transform 0.2s;">▼</span>
+                        <!-- פריט 3 (סגור בהתחלה) -->
+                        <div class="oop-acc-item" id="oop-acc-3">
+                            <button type="button" class="oop-acc-header" onclick="window.__oopToggleAcc(3)">
+                                <div class="oop-acc-header-left">
+                                    <div class="oop-acc-icon">🎯</div>
+                                    <div class="oop-acc-header-text">
+                                        <div class="oop-acc-name">3. שאלות ❓, שאלות אמריקאיות וכרטיסיות 3D</div>
+                                        <div class="oop-acc-snippet">שאלות הכוונה ❓ בסרגל הצד, אמריקאיות עם ניתוח מסיחים וכרטיסיות שינון 3D בכל פרק</div>
+                                    </div>
+                                </div>
+                                <div class="oop-acc-chevron">▼</div>
                             </button>
-                            <div class="oop-accordion-content" id="oop-acc-content-3">
-                                <div style="font-size: 0.86rem; color: #334155; line-height: 1.6; margin-bottom: 0.75rem;">
-                                    תרגול אקטיבי המכין ישירות לבחינה:
-                                    <ul style="margin: 6px 0; padding-right: 18px; line-height: 1.6; font-size: 12.5px;">
-                                        <li><strong>❓ שאלות הכוונה (Active Recall):</strong> לצד תת-סעיפים מוטמע כפתור ❓. נסו לענות בעצמכם לפני פתיחת הפתרון כדי לוודא שאתם מסוגלים לשחזר את החומר לבד.</li>
-                                        <li><strong>🎚️ שלבי חשיפת הפתרון:</strong> רמז (כיוון ראשוני מבלי לחשוף את התשובה), שלד פתרון (שלבי מפתח), ופתרון מלא ומנומק שלב-אחר-שלב.</li>
-                                        <li><strong>🧠 ניתוח מסיחים מעמיק:</strong> בשאלות רב-ברירה, המערכת מפרקת עבורכם למה כל מסיח מטעה, איזו הנחה שגויה הובילה אליו, ואיך להיזהר ממלכודות הבחינה.</li>
-                                    </ul>
+                            <div class="oop-acc-content">
+                                <div class="oop-acc-desc">
+                                    מערך תרגול ושינון בכל אחד מתשעת הפרקים:
+                <ul style="margin: 6px 0; padding-right: 18px; line-height: 1.6; font-size: 12.5px; color: #1e293b;">
+                    <li><strong>❓ שאלות הכוונה ותרגול בסרגל הצד:</strong> לחצו על ❓ ליד תתי-הפרקים כדי לבחון שליפה עצמית מיד בתום הקריאה.</li>
+                    <li><strong>🧠 אמריקאיות וניתוח מסיחים:</strong> שאלות רב-ברירה עם משוב מיידי והסבר מנומק על כל מסיח.</li>
+                    <li><strong>🃏 כרטיסיות 3D וצ'יט-שיט בכל פרק:</strong> מילון מושגים אינטראקטיבי בכרטיסיות מתהפכות לחזרה מהירה על תחביר והיררכיות.</li>
+                </ul>
                                 </div>
-                                <div style="display: flex; justify-content: flex-end;">
-                                    <a href="20906_1.html" style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 700; color: #ffffff; background: #9333ea; padding: 0.35rem 0.85rem; border-radius: 0.5rem; text-decoration: none;">
-                                        <span>לתרגול בפרקים</span>
-                                        <span>←</span>
-                                    </a>
+                                <div class="oop-acc-tags">
+                                    <span class="oop-tag">שאלות ❓</span>
+                                    <span class="oop-tag">אמריקאיות וניתוח מסיחים</span>
+                                    <span class="oop-tag">כרטיסיות 3D</span>
                                 </div>
+                                <a href="20906_1.html" class="oop-acc-action-btn">
+                                    <span>לתרגול בפרקים</span>
+                                    <span>←</span>
+                                </a>
                             </div>
                         </div>
 
-                        <!-- פריט 4: מאגר הבחינות והדרייב (סגור בהתחלה) -->
-                        <div class="oop-accordion-item" id="oop-accordion-item-4">
-                            <button class="oop-accordion-header" onclick="window.__oopToggleAcc(4)">
-                                <span>📑 4. מאגר הבחינות, קובצי המקור ב-Google Drive ומחברות (91–100)</span>
-                                <span id="oop-acc-arrow-4" style="font-size: 0.85rem; color: #9333ea; transition: transform 0.2s;">▼</span>
+                        <!-- פריט 4 (סגור בהתחלה) -->
+                        <div class="oop-acc-item" id="oop-acc-4">
+                            <button type="button" class="oop-acc-header" onclick="window.__oopToggleAcc(4)">
+                                <div class="oop-acc-header-left">
+                                    <div class="oop-acc-icon">📑</div>
+                                    <div class="oop-acc-header-text">
+                                        <div class="oop-acc-name">4. מאגר 36 הבחינות, הסבר לכל שורת קוד ו-Google Drive</div>
+                                        <div class="oop-acc-snippet">36 מבחנים (116 שאלות, 2014ב–2026ב), הסבר בלחיצה לכל שורת קוד Smalltalk וקישורי דרייב</div>
+                                    </div>
+                                </div>
+                                <div class="oop-acc-chevron">▼</div>
                             </button>
-                            <div class="oop-accordion-content" id="oop-acc-content-4">
-                                <div style="font-size: 0.86rem; color: #334155; line-height: 1.6; margin-bottom: 0.75rem;">
-                                    הכנה מעשית ממוקדת לבחינת הגמר:
-                                    <ul style="margin: 6px 0; padding-right: 18px; line-height: 1.6; font-size: 12.5px;">
-                                        <li><strong>📁 מה כולל מאגר ה-Google Drive:</strong> סריקות מקור של טפסי בחינה, פתרונות רשמיים, ומחברות בחינה אמיתיות של סטודנטים שקיבלו 91–100 להשוואת רמת הניסוח והנימוק.</li>
-                                        <li><strong>🎯 מצב מיקוד לבחינה:</strong> תרגול שאלות ומבחנים בסביבה נקייה מהסחות דעת עם שעון עצר לסימולציית תנאי אמת.</li>
-                                    </ul>
+                            <div class="oop-acc-content">
+                                <div class="oop-acc-desc">
+                                    מאגר בחינות אינטראקטיבי עשיר לבחינה ב-20906:
+                <ul style="margin: 6px 0; padding-right: 18px; line-height: 1.6; font-size: 12.5px; color: #1e293b;">
+                    <li><strong>📝 36 מבחנים ו-116 שאלות (2014ב–2026ב + מבחני הכנה):</strong> עבודה במצב מיקוד נקי עם פתרון ב-3 שכבות (רמז, שלד, פתרון מלא).</li>
+                    <li><strong>💡 הסבר אינטראקטיבי לכל שורת קוד:</strong> לחצו על כל שורה בקוד ה-Smalltalk בבחינות כדי לקבל הסבר מדויק מה קורה בכל ביטוי והודעה.</li>
+                    <li><strong>📁 104 קישורי Google Drive:</strong> שאלונים רשמיים, קובצי קוד פתרון ומחברות בחינה אמיתיות עם ציונים.</li>
+                </ul>
                                 </div>
-                                <div style="display: flex; justify-content: flex-end;">
-                                    <a href="exams.html" style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 700; color: #ffffff; background: #9333ea; padding: 0.35rem 0.85rem; border-radius: 0.5rem; text-decoration: none;">
-                                        <span>מאגר הבחינות וארכיון הדרייב</span>
-                                        <span>←</span>
-                                    </a>
+                                <div class="oop-acc-tags">
+                                    <span class="oop-tag">36 מבחנים • 116 שאלות</span>
+                                    <span class="oop-tag">הסבר לכל שורת קוד</span>
+                                    <span class="oop-tag">104 קישורי Google Drive</span>
                                 </div>
+                                <a href="exams.html" class="oop-acc-action-btn">
+                                    <span>למאגר 36 הבחינות והדרייב</span>
+                                    <span>←</span>
+                                </a>
                             </div>
                         </div>
 
-                        <!-- פריט 5: סיכום ועזרים (סגור בהתחלה) -->
-                        <div class="oop-accordion-item" id="oop-accordion-item-5">
-                            <button class="oop-accordion-header" onclick="window.__oopToggleAcc(5)">
-                                <span>📝 5. חומרי הסיכום והעזרים המשלימים</span>
-                                <span id="oop-acc-arrow-5" style="font-size: 0.85rem; color: #9333ea; transition: transform 0.2s;">▼</span>
+                        <!-- פריט 5 (סגור בהתחלה) -->
+                        <div class="oop-acc-item" id="oop-acc-5">
+                            <button type="button" class="oop-acc-header" onclick="window.__oopToggleAcc(5)">
+                                <div class="oop-acc-header-left">
+                                    <div class="oop-acc-icon">📝</div>
+                                    <div class="oop-acc-header-text">
+                                        <div class="oop-acc-name">5. סיכום הקורס המלא ועוזר AI מובנה</div>
+                                        <div class="oop-acc-snippet">מחברת סיכום דיגיטלית עם מרקרים לכל 9 פרקי הליבה + עוזר AI זמין בכל דף</div>
+                                    </div>
+                                </div>
+                                <div class="oop-acc-chevron">▼</div>
                             </button>
-                            <div class="oop-accordion-content" id="oop-acc-content-5">
-                                <div style="font-size: 0.86rem; color: #334155; line-height: 1.6; margin-bottom: 0.75rem;">
-                                    כלי עיון וחזרה מרוכזת לשלבי הסיום של הלמידה:
-                                    <ul style="margin: 6px 0; padding-right: 18px; line-height: 1.6; font-size: 12.5px;">
-                                        <li><strong>📝 סיכום הקורס המקיף:</strong> זמין בדף <a href="summary.html" style="color: #9333ea; font-weight: bold; text-decoration: underline;">סיכום הקורס המקיף (מחברת דיגיטלית עם מרקרים)</a> — מחברת סיכום דיגיטלית עם הדגשות צבעוניות וטבלאות השוואה, המיועדת למעבר מרוכז ב-48–72 השעות שלפני הבחינה.</li>
-                                        
-                                    </ul>
+                            <div class="oop-acc-content">
+                                <div class="oop-acc-desc">
+                                    כלי החזרה המסכמים לבחינה:
+                <ul style="margin: 6px 0; padding-right: 18px; line-height: 1.6; font-size: 12.5px; color: #1e293b;">
+                    <li><strong>📝 סיכום הקורס המלא (<a href="summary.html" style="color: #9333ea; font-weight: 700; text-decoration: underline;">summary.html</a>):</strong> מחברת דיגיטלית עם מרקרים פסטליים וטבלאות השוואה המרכזת את כל 9 פרקי הליבה.</li>
+                    <li><strong>🤖 עוזר AI מובנה:</strong> פועל בכל עמודי הקורס ועונה על שאלות ב-Smalltalk, Squeak, Collections ו-Metaclasses.</li>
+                </ul>
                                 </div>
-                                <div style="display: flex; justify-content: flex-end;">
-                                    <a href="summary.html" style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 700; color: #ffffff; background: #9333ea; padding: 0.35rem 0.85rem; border-radius: 0.5rem; text-decoration: none;">
-                                        <span>לסיכום הקורס</span>
-                                        <span>←</span>
-                                    </a>
+                                <div class="oop-acc-tags">
+                                    <span class="oop-tag">סיכום 9 הפרקים</span>
+                                    <span class="oop-tag">מחברת עם מרקרים</span>
+                                    <span class="oop-tag">עוזר AI מובנה</span>
                                 </div>
+                                <a href="summary.html" class="oop-acc-action-btn">
+                                    <span>לסיכום הקורס המלא</span>
+                                    <span>←</span>
+                                </a>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Footer notice & buttons -->
-                    <div style="background: #f1f5f9; border-radius: 0.75rem; padding: 0.85rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-                        <span style="font-size: 0.8rem; color: #475569; font-weight: 600;">
-                            💬 מכירים חברים שלומדים את הקורס? נשמח שתשתפו אותם בקישור הישיר לאתר.
-                        </span>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <button onclick="window.copyCourseLinkOnly(this)"
-                                style="background: #ffffff; border: 1px solid #cbd5e1; color: #334155; padding: 0.4rem 0.85rem; border-radius: 0.5rem; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
-                                📋 העתקת קישור לאתר
-                            </button>
-                            <button onclick="window.closeCourseWelcomeModal()"
-                                style="background: #9333ea; border: none; color: #ffffff; padding: 0.4rem 1rem; border-radius: 0.5rem; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
-                                🚀 הבנתי, בואו נתחיל
-                            </button>
-                        </div>
+                <div class="oop-footer">
+                    <div class="oop-footer-notice">
+                        💬 מכירים חברים שלומדים את הקורס? נשמח שתשתפו אותם בקישור הישיר לאתר.
+                    </div>
+                    <div class="oop-btn-row">
+                        <button type="button" class="oop-btn-secondary" id="oop-welcome-copy-btn">
+                            📋 העתקת קישור לאתר
+                        </button>
+                        <button type="button" class="oop-btn-primary" id="oop-welcome-start-btn">
+                            🚀 הבנתי, בואו נתחיל
+                        </button>
                     </div>
                 </div>
             </div>
         `;
 
-        document.body.appendChild(overlay);
+        document.body.appendChild(backdrop);
 
-        window.copyCourseLinkOnly = function(btn) {
-            const url = 'https://object-oriented-programming.pages.dev/';
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url).then(() => {
-                    showCopyToast('הקישור הועתק בהצלחה: ' + url);
-                    if (btn) {
-                        const orig = btn.innerHTML;
-                        btn.innerHTML = '✓ הועתק!';
-                        setTimeout(() => { btn.innerHTML = orig; }, 2000);
-                    }
-                }).catch(() => {
-                    showCopyToast('הקישור: ' + url);
-                });
-            } else {
-                showCopyToast('הקישור: ' + url);
-            }
-        };
+        const closeBtnX = document.getElementById('oop-welcome-close-x');
+        const startBtn = document.getElementById('oop-welcome-start-btn');
+        const copyBtn = document.getElementById('oop-welcome-copy-btn');
 
-        overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) window.closeCourseWelcomeModal();
+        if (closeBtnX) closeBtnX.addEventListener('click', window.closeCourseWelcomeModal);
+        if (startBtn) startBtn.addEventListener('click', window.closeCourseWelcomeModal);
+        if (copyBtn) {
+            copyBtn.addEventListener('click', function () {
+                copyCourseLink(this);
+            });
+        }
+
+        backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) window.closeCourseWelcomeModal();
         });
 
-        const handleEsc = (e) => {
-            if (e.key === 'Escape') {
-                window.closeCourseWelcomeModal();
-                document.removeEventListener('keydown', handleEsc);
-            }
+        activeWelcomeEscHandler = (e) => {
+            if (e.key === 'Escape') window.closeCourseWelcomeModal();
         };
-        document.addEventListener('keydown', handleEsc);
+        document.addEventListener('keydown', activeWelcomeEscHandler);
     }
 
-    // Modal 2: 5-Day Share & Course Directory
-    function buildShareModal() {
-        if (document.getElementById('oop-share-modal')) return;
+    function createShareModal() {
+        injectStyles();
+        removeShareModal();
 
-        const overlay = document.createElement('div');
-        overlay.id = 'oop-share-modal';
-        overlay.className = 'oop-modal-overlay no-invert';
+        const backdrop = document.createElement('div');
+        backdrop.id = 'oop-share-backdrop';
+        backdrop.className = 'oop-backdrop no-invert';
 
-        overlay.innerHTML = `
-            <div class="oop-modal-card" style="max-width: 38rem;">
-                <div class="oop-modal-header" style="background: linear-gradient(135deg, rgba(253, 242, 248, 0.95), rgba(250, 232, 255, 0.95));">
-                    <div style="display: flex; align-items: center; gap: 0.75rem;">
-                        <span style="font-size: 1.6rem;">💙</span>
-                        <div>
-                            <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #581c87;">
-                                נהנים מהאתר? שתפו עם חברים לקורס!
-                            </h3>
-                            <p style="margin: 0; font-size: 0.8rem; color: #9333ea; font-weight: 500;">
-                                שיתוף קורס תכנות מונחה עצמים ומאגר הקורסים החינמי
-                            </p>
-                        </div>
+        backdrop.innerHTML = `
+            <div class="oop-modal-card share-size" role="dialog" aria-modal="true" aria-labelledby="oop-share-title">
+                <button type="button" class="oop-close-btn" id="oop-share-close-x" aria-label="סגור חלון">✕</button>
+
+                <div class="oop-header">
+                    <div class="oop-badge">
+                        <span>💙</span>
+                        <span>לומדים ונהנים? עוזרים גם לחברים!</span>
                     </div>
-                    <button onclick="window.closeCourseShareModal()" aria-label="סגירה"
-                        style="background: #ffffff; border: 1px solid #f0abfc; border-radius: 9999px; width: 2.2rem; height: 2.2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #581c87; font-size: 1.1rem; font-weight: bold; transition: all 0.2s ease;">
-                        ✕
-                    </button>
+                    <h2 class="oop-title" id="oop-share-title">נהנים מהלימוד בתכנות מונחה עצמים? שתפו והמליצו! 😊</h2>
+                    <p class="oop-subtitle">שיתוף קורס Smalltalk & Squeak (20906) ומאגר הקורסים החינמי</p>
                 </div>
 
-                <div class="oop-modal-body">
-                    <div style="background: #fdf4ff; border: 1px solid #f0abfc; border-radius: 1rem; padding: 1.15rem; margin-bottom: 1.25rem;">
-                        <p style="margin: 0; font-size: 0.925rem; line-height: 1.6; color: #581c87; font-weight: 600;">
-                            אם האתר מסייע לכם בלמידה לקראת המבחן — נשמח שתשתפו את הקישור הישיר עם חברים לקורס ובקבוצות הלימוד.
-                        </p>
+                <div class="oop-body">
+                    <div class="oop-share-box">
+                        <p class="oop-share-text">מאגר הקורסים והסיכומים שלנו מתעדכן באופן שוטף לרווחת הסטודנטים. אם האתר עוזר לכם לשלוט ב-Pure OOP, תחביר Smalltalk, self מול super ומודל המטה-מחלקות — נשמח שתשתפו את הקישור הישיר עם חברים!</p>
                     </div>
 
-                    <div style="background: #ffffff; border: 1px solid #f5d0fe; border-radius: 1rem; padding: 1rem; margin-bottom: 1.25rem;">
-                        <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #701a75; margin-bottom: 0.5rem;">
+                    <div style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;">
+                        <label for="oop-share-link-input" style="display: block; font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">
                             📋 קישור ישיר לאתר (נטו קישור):
                         </label>
-                        <div style="display: flex; gap: 0.5rem; align-items: center;">
-                            <input id="oop-share-link-input" type="text" readonly
-                                value="https://object-oriented-programming.pages.dev/"
-                                style="flex: 1; padding: 0.6rem 0.85rem; border: 1px solid #e879f9; border-radius: 0.65rem; font-size: 0.825rem; background: #fdf4ff; color: #3b0764; direction: ltr; text-align: left; font-family: monospace; font-weight: 600; outline: none;">
-                            <button onclick="window.__oopCopyShareLink()"
-                                style="padding: 0.6rem 1.1rem; background: #9333ea; hover:background: #7e22ce; color: #ffffff; border: none; border-radius: 0.65rem; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 0.35rem; transition: background 0.15s ease;">
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <input id="oop-share-link-input" type="text" readonly value="https://object-oriented-programming.pages.dev/"
+                                style="flex: 1; padding: 9px 12px; border: 1.5px solid #94a3b8; border-radius: 8px; font-size: 12.5px; background: #f8fafc; color: #0f172a; direction: ltr; text-align: left; font-family: monospace; font-weight: 600; outline: none;">
+                            <button type="button" class="oop-btn-primary" id="oop-share-copy-btn" style="padding: 9px 15px; font-size: 13px; white-space: nowrap;">
                                 <span>📋</span>
                                 <span>העתק קישור</span>
                             </button>
                         </div>
                     </div>
 
-                    <div style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border: 1px solid #bbf7d0; border-radius: 1rem; padding: 1rem 1.15rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
-                        <div>
-                            <h4 style="margin: 0; font-size: 0.925rem; font-weight: 800; color: #166534;">
+                    <div class="oop-share-hub-card">
+                        <div style="flex: 1; min-width: 210px;">
+                            <h4 style="margin: 0; font-size: 14px; font-weight: 800; color: #166534;">
                                 🌐 מחפשים קורסים נוספים במדעי המחשב ומתמטיקה?
                             </h4>
-                            <p style="margin: 0.25rem 0 0 0; font-size: 0.8rem; color: #15803d;">
-                                אינפי 1 ו-2, לינארית 1 ו-2, מערכות הפעלה, שפות תכנות, מודלים חישוביים, בינה מלאכותית, רשתות תקשורת, סייבר ועוד!
+                            <p style="margin: 4px 0 0 0; font-size: 12.5px; color: #15803d; line-height: 1.45;">
+                                כל 11 הקורסים בפורטל הראשי: מתמטיקה (אינפי 1–2, ליניארית 1–2), שפות תכנות, OOP, מודלים חישוביים, בינה מלאכותית, מערכות הפעלה, רשתות וסייבר!
                             </p>
                         </div>
-                        <a href="${PORTAL_URL}" target="_blank" rel="noopener noreferrer"
-                            style="padding: 0.6rem 1.25rem; background: #16a34a; color: #ffffff; text-decoration: none; border-radius: 0.65rem; font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25); white-space: nowrap;">
+                        <a href="https://all-the-courses.pages.dev/" target="_blank" rel="noopener noreferrer" class="oop-hub-btn">
                             <span>למאגר הקורסים הראשי</span>
                             <span>←</span>
                         </a>
                     </div>
                 </div>
 
-                <div class="oop-modal-footer">
-                    <button onclick="window.closeCourseShareModal()"
-                        style="padding: 0.65rem 1.25rem; background: #fdf4ff; color: #581c87; border: 1px solid #f0abfc; border-radius: 0.75rem; font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: background 0.15s ease;">
-                        סגירה
-                    </button>
+                <div class="oop-footer">
+                    <div class="oop-footer-notice">
+                        הכל פתוח וחינמי לחלוטין לטובת כל הסטודנטים באוניברסיטה הפתוחה.
+                    </div>
+                    <div class="oop-btn-row">
+                        <button type="button" class="oop-btn-secondary" id="oop-share-dismiss-btn">
+                            סגור חלון
+                        </button>
+                    </div>
                 </div>
             </div>
         `;
 
-        document.body.appendChild(overlay);
+        document.body.appendChild(backdrop);
 
-        overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) window.closeCourseShareModal();
+        const closeBtnX = document.getElementById('oop-share-close-x');
+        const dismissBtn = document.getElementById('oop-share-dismiss-btn');
+        const copyBtn = document.getElementById('oop-share-copy-btn');
+
+        if (closeBtnX) closeBtnX.addEventListener('click', window.closeCourseShareModal);
+        if (dismissBtn) dismissBtn.addEventListener('click', window.closeCourseShareModal);
+        if (copyBtn) {
+            copyBtn.addEventListener('click', function () {
+                const input = document.getElementById('oop-share-link-input');
+                if (input) {
+                    input.select();
+                    if (input.setSelectionRange) input.setSelectionRange(0, 99999);
+                }
+                copyCourseLink(this);
+            });
+        }
+
+        backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) window.closeCourseShareModal();
         });
+
+        activeShareEscHandler = (e) => {
+            if (e.key === 'Escape') window.closeCourseShareModal();
+        };
+        document.addEventListener('keydown', activeShareEscHandler);
     }
 
-    // Toast helper
-    function showCopyToast(msg) {
-        let toast = document.getElementById('oop-copy-toast');
-        if (!toast) {
-            toast = document.createElement('div');
-            toast.id = 'oop-copy-toast';
-            toast.className = 'oop-copy-toast';
-            document.body.appendChild(toast);
-        }
-        toast.innerHTML = `<span>✅</span><span>${msg}</span>`;
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 3200);
-    }
+    window.__oopToggleAcc = function (index) {
+        const item = document.getElementById(`oop-acc-${index}`);
+        if (!item) return;
+        const isOpen = item.classList.contains('open');
 
-    // Global action handlers
-    window.__oopToggleAcc = function (num) {
-        const content = document.getElementById(`oop-acc-content-${num}`);
-        const arrow = document.getElementById(`oop-acc-arrow-${num}`);
-        if (!content) return;
-        const isOpen = content.classList.contains('open');
+        document.querySelectorAll('.oop-acc-item').forEach(el => {
+            if (el !== item) el.classList.remove('open');
+        });
+
         if (isOpen) {
-            content.classList.remove('open');
-            if (arrow) arrow.style.transform = 'rotate(0deg)';
+            item.classList.remove('open');
         } else {
-            content.classList.add('open');
-            if (arrow) arrow.style.transform = 'rotate(180deg)';
-        }
-    };
-
-    window.__oopCopyShareLink = function () {
-        const input = document.getElementById('oop-share-link-input');
-        if (input) {
-            input.select();
-            input.setSelectionRange(0, 99999);
-            try {
-                navigator.clipboard.writeText(input.value).then(() => {
-                    showCopyToast('הקישור הועתק בהצלחה: ' + input.value);
-                }).catch(() => {
-                    document.execCommand('copy');
-                    showCopyToast('הקישור הועתק בהצלחה: ' + input.value);
-                });
-            } catch (err) {
-                document.execCommand('copy');
-                showCopyToast('הקישור הועתק בהצלחה: ' + input.value);
-            }
+            item.classList.add('open');
         }
     };
 
     window.showCourseWelcomeModal = function () {
-        try { localStorage.setItem(KEY_DAY1_SHOWN, 'true'); } catch (e) {}
-
-        injectStyles();
-        buildWelcomeModal();
-        const modal = document.getElementById('oop-welcome-modal');
-        if (modal) modal.classList.add('active');
+        createWelcomeModal();
     };
 
     window.closeCourseWelcomeModal = function () {
-        const modal = document.getElementById('oop-welcome-modal');
-        if (modal) modal.classList.remove('active');
-        localStorage.setItem(KEY_DAY1_SHOWN, 'true');
+        try { localStorage.setItem(STORAGE_KEYS.WELCOME_SHOWN, 'true'); } catch (e) {}
+        if (activeWelcomeEscHandler) {
+            document.removeEventListener('keydown', activeWelcomeEscHandler);
+            activeWelcomeEscHandler = null;
+        }
+        const backdrop = document.getElementById('oop-welcome-backdrop');
+        if (!backdrop) return;
+        backdrop.style.opacity = '0';
+        backdrop.style.transition = 'opacity 0.22s ease';
+        setTimeout(() => {
+            if (backdrop.parentNode) backdrop.remove();
+        }, 220);
     };
 
     window.showCourseShareModal = function () {
-        injectStyles();
-        buildShareModal();
-        const modal = document.getElementById('oop-share-modal');
-        if (modal) modal.classList.add('active');
+        createShareModal();
     };
 
     window.closeCourseShareModal = function () {
-        const modal = document.getElementById('oop-share-modal');
-        if (modal) modal.classList.remove('active');
-        localStorage.setItem(KEY_LAST_SHARE_POPUP, Date.now().toString());
+        try { localStorage.setItem(STORAGE_KEYS.SHARE_LAST_SHOWN, Date.now().toString()); } catch (e) {}
+        if (activeShareEscHandler) {
+            document.removeEventListener('keydown', activeShareEscHandler);
+            activeShareEscHandler = null;
+        }
+        const backdrop = document.getElementById('oop-share-backdrop');
+        if (!backdrop) return;
+        backdrop.style.opacity = '0';
+        backdrop.style.transition = 'opacity 0.22s ease';
+        setTimeout(() => {
+            if (backdrop.parentNode) backdrop.remove();
+        }, 220);
     };
 
-    // Logic Evaluation on Load
-    function checkModalTriggers() {
+
+    function evaluateTriggers() {
         try {
-            injectStyles();
-            buildWelcomeModal();
-            buildShareModal();
-
-            const isMain = isMainPage();
-            const day1Shown = localStorage.getItem(KEY_DAY1_SHOWN) === 'true';
-
-            // מניעת הקפצה חוזרת בעמודים פנימיים (פרקים, מבחנים, סיכומים)
-            if (!isMain && day1Shown) {
-                return;
-            }
+            if (!isMainPage()) return;
+            if (!isStorageAvailable()) return;
 
             const now = Date.now();
-            let firstVisit = localStorage.getItem(KEY_FIRST_VISIT);
-            if (!firstVisit) {
-                firstVisit = now.toString();
-                try {
-                    localStorage.setItem(KEY_FIRST_VISIT, firstVisit);
-                } catch (e) {}
+            let firstVisitTs = parseInt(localStorage.getItem(STORAGE_KEYS.FIRST_VISIT) || '0', 10);
+            if (!firstVisitTs || isNaN(firstVisitTs)) {
+                firstVisitTs = now;
+                localStorage.setItem(STORAGE_KEYS.FIRST_VISIT, firstVisitTs.toString());
             }
-            const firstVisitTs = parseInt(firstVisit, 10) || now;
 
-            // תרחיש 1: כניסה ראשונה אי-פעם לאתר (בכל עמוד שהוא)
-            if (!day1Shown) {
-                try {
-                    localStorage.setItem(KEY_DAY1_SHOWN, 'true');
-                } catch (e) {}
+            const welcomeShown = localStorage.getItem(STORAGE_KEYS.WELCOME_SHOWN) === 'true';
+
+            // תרחיש 1: כניסה ראשונה אי-פעם לעמוד הראשי של האתר בלבד
+            if (!welcomeShown) {
+                localStorage.setItem(STORAGE_KEYS.WELCOME_SHOWN, 'true');
                 setTimeout(() => {
-                    window.showCourseWelcomeModal();
+                    createWelcomeModal();
                 }, 800);
                 return;
             }
 
-            // תרחיש 2: גולש חוזר (חלון שיתוף 5 ימים) - באופן בלעדי בעמוד הראשי בלבד!
-            if (!isMain) {
-                return;
-            }
-
+            // תרחיש 2: משתמש חוזר (לאחר 24 שעות ומחזורי כל 5 ימים) - בעמוד הראשי בלבד
             const timeSinceFirstVisit = now - firstVisitTs;
-            const lastShareTs = parseInt(localStorage.getItem(KEY_LAST_SHARE_POPUP) || '0', 10);
+            const lastShareTs = parseInt(localStorage.getItem(STORAGE_KEYS.SHARE_LAST_SHOWN) || '0', 10);
 
             if (timeSinceFirstVisit >= ONE_DAY_MS) {
                 const timeSinceLastShare = now - lastShareTs;
-                if (lastShareTs === 0 || timeSinceLastShare >= FIVE_DAYS_MS) {
+                if (!lastShareTs || isNaN(lastShareTs) || timeSinceLastShare >= FIVE_DAYS_MS) {
+                    localStorage.setItem(STORAGE_KEYS.SHARE_LAST_SHOWN, now.toString());
                     setTimeout(() => {
-                        window.showCourseShareModal();
+                        createShareModal();
                     }, 1200);
                 }
             }
         } catch (e) {
-            console.error('Error in checkModalTriggers:', e);
+            console.error('[oopModals] Error evaluating triggers:', e);
         }
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', checkModalTriggers);
+        document.addEventListener('DOMContentLoaded', evaluateTriggers);
     } else {
-        checkModalTriggers();
+        evaluateTriggers();
     }
 })();
