@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="ai-document-summary" content="פרק 9: מודל המטה-מחלקות (Metaclass), 5 הרמות ורפלקציה. כולל: סיווג למטה-רמות, אבולוציית 5 הרמות, 10 חוקי המודל של Squeak, איתור Color new וניתוח שרשראות ירושה, מחלקות הליבה Behavior, ClassDescription, Class ו-Metaclass, 5 סוגי המשתנים ומתודות הבחינה level ו-depthAtLevel:.">
     <title>תכנות מונחה עצמים (20906) — פרק 9: מודל המטה-מחלקות (Metaclass), 5 הרמות ורפלקציה</title>
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -565,7 +566,22 @@
                 height: 3rem;
             }
         }
-    </style>
+    
+/* YT-VIDEO-SUMMARY-CSS */
+.nav-btn.has-video-btn { padding-left: 4.35rem !important; }
+.video-btn-hint {
+    position: absolute; left: 2.25rem; top: 50%; transform: translateY(-50%);
+    width: 1.5rem; height: 1.5rem; border-radius: 0.5rem;
+    background: rgba(255, 255, 255, 0.96); color: #dc2626;
+    border: 1px solid #fca5a5; display: flex; align-items: center; justify-content: center;
+    z-index: 20; transition: all 0.18s ease; text-decoration: none;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+.video-btn-hint:hover {
+    background: #dc2626; color: #ffffff; border-color: #b91c1c;
+    transform: translateY(-50%) scale(1.06);
+}
+</style>
     <script src="theme-manager.js"></script>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238b5cf6'%3E%3Cpath d='M12 1.5l9 5.2v10.6l-9 5.2-9-5.2V6.7l9-5.2zm0 2.3L5.2 8.3 12 12.2l6.8-3.9L12 3.8zm-7.8 6.2v7.7l6.8 3.9v-7.7L4.2 10zm15.6 0l-6.8 3.9v7.7l6.8-3.9V10z'/%3E%3C/svg%3E">
 </head>
@@ -630,16 +646,16 @@
             </div>
             <ul class="space-y-1.5">
                 <li class="relative flex items-center">
-                    <button class="nav-btn active-nav" id="btn-tab-9-1" onclick="showTab('tab-9-1')" type="button">
+                    <button class="nav-btn active-nav has-video-btn" id="btn-tab-9-1" onclick="showTab('tab-9-1')" type="button">
                         <span>9.1 מחלקה כעצם ושרשרת ההודעה class</span>
                     </button>
-                    <button class="absolute left-1.5 z-10 w-6 h-6 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center border border-purple-300 cursor-pointer" onclick="showQuestions('tab-9-1', '9.1 מחלקה כעצם ושרשרת ההודעה class', event)" title="שאלות תרגול ליחידה 9.1" type="button">❓</button>
+                    <button class="absolute left-1.5 z-10 w-6 h-6 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center border border-purple-300 cursor-pointer" onclick="showQuestions('tab-9-1', '9.1 מחלקה כעצם ושרשרת ההודעה class', event)" title="שאלות תרגול ליחידה 9.1" type="button">❓</button><!-- YT-SIDEBAR-BTN --><a href="https://www.youtube.com/watch?v=ZtkzdWXpMSU&list=PLKi7hu5RRlC4" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="video-btn-hint" title="צפייה בסרטון הסיכום ב-YouTube (9.1)" aria-label="סרטון סיכום ב-YouTube (9.1)"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg></a>
                 </li>
                 <li class="relative flex items-center">
-                    <button class="nav-btn" id="btn-tab-9-2" onclick="showTab('tab-9-2')" type="button">
+                    <button class="nav-btn has-video-btn" id="btn-tab-9-2" onclick="showTab('tab-9-2')" type="button">
                         <span>9.2 סיווג עצמים והתפתחות מערכות 1–5 רמות</span>
                     </button>
-                    <button class="absolute left-1.5 z-10 w-6 h-6 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center border border-purple-300 cursor-pointer" onclick="showQuestions('tab-9-2', '9.2 סיווג עצמים והתפתחות מערכות 1–5 רמות', event)" title="שאלות תרגול ליחידה 9.2" type="button">❓</button>
+                    <button class="absolute left-1.5 z-10 w-6 h-6 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center border border-purple-300 cursor-pointer" onclick="showQuestions('tab-9-2', '9.2 סיווג עצמים והתפתחות מערכות 1–5 רמות', event)" title="שאלות תרגול ליחידה 9.2" type="button">❓</button><!-- YT-SIDEBAR-BTN --><a href="https://www.youtube.com/watch?v=1Z-KLgbG5d4&list=PLKi7hu5RRlC4" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="video-btn-hint" title="צפייה בסרטון הסיכום ב-YouTube (9.2)" aria-label="סרטון סיכום ב-YouTube (9.2)"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg></a>
                 </li>
             </ul>
         </div>
@@ -651,22 +667,22 @@
             </div>
             <ul class="space-y-1.5">
                 <li class="relative flex items-center">
-                    <button class="nav-btn" id="btn-tab-9-3" onclick="showTab('tab-9-3')" type="button">
+                    <button class="nav-btn has-video-btn" id="btn-tab-9-3" onclick="showTab('tab-9-3')" type="button">
                         <span>9.3 חוקים 1–5 ואיתור מתודות בהיררכיה</span>
                     </button>
-                    <button class="absolute left-1.5 z-10 w-6 h-6 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center border border-purple-300 cursor-pointer" onclick="showQuestions('tab-9-3', '9.3 חוקים 1–5 ואיתור מתודות בהיררכיה', event)" title="שאלות תרגול ליחידה 9.3" type="button">❓</button>
+                    <button class="absolute left-1.5 z-10 w-6 h-6 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center border border-purple-300 cursor-pointer" onclick="showQuestions('tab-9-3', '9.3 חוקים 1–5 ואיתור מתודות בהיררכיה', event)" title="שאלות תרגול ליחידה 9.3" type="button">❓</button><!-- YT-SIDEBAR-BTN --><a href="https://www.youtube.com/watch?v=sKAbpOBOYSs&list=PLKi7hu5RRlC4" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="video-btn-hint" title="צפייה בסרטון הסיכום ב-YouTube (9.3)" aria-label="סרטון סיכום ב-YouTube (9.3)"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg></a>
                 </li>
                 <li class="relative flex items-center">
-                    <button class="nav-btn" id="btn-tab-9-4" onclick="showTab('tab-9-4')" type="button">
+                    <button class="nav-btn has-video-btn" id="btn-tab-9-4" onclick="showTab('tab-9-4')" type="button">
                         <span>9.4 חוקים 6–7, היררכיה מקבילה ואיתור new</span>
                     </button>
-                    <button class="absolute left-1.5 z-10 w-6 h-6 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center border border-purple-300 cursor-pointer" onclick="showQuestions('tab-9-4', '9.4 חוקים 6–7, היררכיה מקבילה ואיתור new', event)" title="שאלות תרגול ליחידה 9.4" type="button">❓</button>
+                    <button class="absolute left-1.5 z-10 w-6 h-6 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center border border-purple-300 cursor-pointer" onclick="showQuestions('tab-9-4', '9.4 חוקים 6–7, היררכיה מקבילה ואיתור new', event)" title="שאלות תרגול ליחידה 9.4" type="button">❓</button><!-- YT-SIDEBAR-BTN --><a href="https://www.youtube.com/watch?v=EhCj8zC9ZVI&list=PLKi7hu5RRlC4" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="video-btn-hint" title="צפייה בסרטון הסיכום ב-YouTube (9.4)" aria-label="סרטון סיכום ב-YouTube (9.4)"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg></a>
                 </li>
                 <li class="relative flex items-center">
-                    <button class="nav-btn" id="btn-tab-9-5" onclick="showTab('tab-9-5')" type="button">
+                    <button class="nav-btn has-video-btn" id="btn-tab-9-5" onclick="showTab('tab-9-5')" type="button">
                         <span>9.5 חוקים 8–10, מחלקות הליבה ו-5 המשתנים</span>
                     </button>
-                    <button class="absolute left-1.5 z-10 w-6 h-6 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center border border-purple-300 cursor-pointer" onclick="showQuestions('tab-9-5', '9.5 חוקים 8–10, מחלקות הליבה ו-5 המשתנים', event)" title="שאלות תרגול ליחידה 9.5" type="button">❓</button>
+                    <button class="absolute left-1.5 z-10 w-6 h-6 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center border border-purple-300 cursor-pointer" onclick="showQuestions('tab-9-5', '9.5 חוקים 8–10, מחלקות הליבה ו-5 המשתנים', event)" title="שאלות תרגול ליחידה 9.5" type="button">❓</button><!-- YT-SIDEBAR-BTN --><a href="https://www.youtube.com/watch?v=mgjdye4OFkk&list=PLKi7hu5RRlC4" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="video-btn-hint" title="צפייה בסרטון הסיכום ב-YouTube (9.5)" aria-label="סרטון סיכום ב-YouTube (9.5)"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg></a>
                 </li>
             </ul>
         </div>
@@ -678,16 +694,16 @@
             </div>
             <ul class="space-y-1.5">
                 <li class="relative flex items-center">
-                    <button class="nav-btn" id="btn-tab-9-6" onclick="showTab('tab-9-6')" type="button">
+                    <button class="nav-btn has-video-btn" id="btn-tab-9-6" onclick="showTab('tab-9-6')" type="button">
                         <span>9.6 ניתוח קוד רפלקטיבי ומעקבים מתקדמים</span>
                     </button>
-                    <button class="absolute left-1.5 z-10 w-6 h-6 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center border border-purple-300 cursor-pointer" onclick="showQuestions('tab-9-6', '9.6 ניתוח קוד רפלקטיבי ומעקבים מתקדמים', event)" title="שאלות תרגול ליחידה 9.6" type="button">❓</button>
+                    <button class="absolute left-1.5 z-10 w-6 h-6 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center border border-purple-300 cursor-pointer" onclick="showQuestions('tab-9-6', '9.6 ניתוח קוד רפלקטיבי ומעקבים מתקדמים', event)" title="שאלות תרגול ליחידה 9.6" type="button">❓</button><!-- YT-SIDEBAR-BTN --><a href="https://www.youtube.com/watch?v=QVYwGiUYjqc&list=PLKi7hu5RRlC4" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="video-btn-hint" title="צפייה בסרטון הסיכום ב-YouTube (9.6)" aria-label="סרטון סיכום ב-YouTube (9.6)"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg></a>
                 </li>
                 <li class="relative flex items-center">
-                    <button class="nav-btn" id="btn-tab-9-7" onclick="showTab('tab-9-7')" type="button">
+                    <button class="nav-btn has-video-btn" id="btn-tab-9-7" onclick="showTab('tab-9-7')" type="button">
                         <span>9.7 כרטיסיות 3D וטבלת ייחוס מסכמת</span>
                     </button>
-                    <button class="absolute left-1.5 z-10 w-6 h-6 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center border border-purple-300 cursor-pointer" onclick="showQuestions('tab-9-7', '9.7 סיכום פרק 9 ומילון מושגים', event)" title="שאלות תרגול ליחידה 9.7" type="button">❓</button>
+                    <button class="absolute left-1.5 z-10 w-6 h-6 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center border border-purple-300 cursor-pointer" onclick="showQuestions('tab-9-7', '9.7 סיכום פרק 9 ומילון מושגים', event)" title="שאלות תרגול ליחידה 9.7" type="button">❓</button><!-- YT-SIDEBAR-BTN --><a href="https://www.youtube.com/watch?v=DSRH1fDiWlY&list=PLKi7hu5RRlC4" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="video-btn-hint" title="צפייה בסרטון הסיכום ב-YouTube (9.7)" aria-label="סרטון סיכום ב-YouTube (9.7)"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg></a>
                 </li>
             </ul>
         </div>
@@ -1081,7 +1097,54 @@ a <span class="st-sel">size</span>   <span class="st-com">"===&gt; 4  (האיב�
                     </div>
 
                     <!-- Bottom Navigation -->
-                    <div class="mt-8 pt-5 border-t border-violet-100 flex justify-between items-center">
+                    
+<!-- YT-VIDEO-SUMMARY-START -->
+<div class="video-summary-card bg-white rounded-3xl border border-violet-200/90 shadow-sm overflow-hidden mt-8 mb-5" data-tab-host="tab-9-1">
+    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-violet-50/90 via-white to-purple-50/70 border-b border-violet-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                        <span>🎬</span>
+                        <span>סרטון סיכום • יחידה 9.1</span>
+                    </span>
+                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                </div>
+                <h3 class="text-base md:text-lg font-black text-violet-950 leading-snug mt-0.5">
+                    9.1 מחלקה כעצם ושרשרת ההודעה class
+                </h3>
+            </div>
+        </div>
+        <a href="https://www.youtube.com/watch?v=ZtkzdWXpMSU&list=PLKi7hu5RRlC4"
+            target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+            <span>פתיחה ב-YouTube</span>
+            <span class="text-[11px]">↗</span>
+        </a>
+    </div>
+    <div class="p-4 md:p-5 bg-slate-50/70">
+        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-violet-200/80 shadow-md"
+            style="padding-top: 56.25%; background-color: #020617;"
+            data-yt-id="ZtkzdWXpMSU"
+            data-yt-list="PLKi7hu5RRlC4"
+            data-yt-title="9.1 מחלקה כעצם ושרשרת ההודעה class - סרטון סיכום">
+            <iframe
+                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                title="9.1 מחלקה כעצם ושרשרת ההודעה class - סרטון סיכום"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+</div>
+<!-- YT-VIDEO-SUMMARY-END -->
+<div class="mt-8 pt-5 border-t border-violet-100 flex justify-between items-center">
                         <span class="text-xs text-slate-500 font-semibold">יחידה 9.1 מתוך 7</span>
                         <button class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs md:text-sm font-black shadow-sm transition cursor-pointer flex items-center gap-2" onclick="showTab('tab-9-2')" type="button">
                             <span>המשך ליחידה 9.2: סיווג עצמים והתפתחות מערכות 1–5 רמות</span>
@@ -1440,7 +1503,54 @@ a <span class="st-sel">size</span>   <span class="st-com">"===&gt; 4  (האיב�
                     </div>
 
                     <!-- Bottom Navigation -->
-                    <div class="mt-8 pt-5 border-t border-violet-100 flex justify-between items-center">
+                    
+<!-- YT-VIDEO-SUMMARY-START -->
+<div class="video-summary-card bg-white rounded-3xl border border-violet-200/90 shadow-sm overflow-hidden mt-8 mb-5" data-tab-host="tab-9-2">
+    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-violet-50/90 via-white to-purple-50/70 border-b border-violet-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                        <span>🎬</span>
+                        <span>סרטון סיכום • יחידה 9.2</span>
+                    </span>
+                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                </div>
+                <h3 class="text-base md:text-lg font-black text-violet-950 leading-snug mt-0.5">
+                    9.2 סיווג עצמים והתפתחות מערכות 1–5 רמות
+                </h3>
+            </div>
+        </div>
+        <a href="https://www.youtube.com/watch?v=1Z-KLgbG5d4&list=PLKi7hu5RRlC4"
+            target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+            <span>פתיחה ב-YouTube</span>
+            <span class="text-[11px]">↗</span>
+        </a>
+    </div>
+    <div class="p-4 md:p-5 bg-slate-50/70">
+        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-violet-200/80 shadow-md"
+            style="padding-top: 56.25%; background-color: #020617;"
+            data-yt-id="1Z-KLgbG5d4"
+            data-yt-list="PLKi7hu5RRlC4"
+            data-yt-title="9.2 סיווג עצמים והתפתחות מערכות 1–5 רמות - סרטון סיכום">
+            <iframe
+                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                title="9.2 סיווג עצמים והתפתחות מערכות 1–5 רמות - סרטון סיכום"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+</div>
+<!-- YT-VIDEO-SUMMARY-END -->
+<div class="mt-8 pt-5 border-t border-violet-100 flex justify-between items-center">
                         <button class="px-4 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-900 border border-violet-200 text-xs md:text-sm font-bold transition cursor-pointer" onclick="showTab('tab-9-1')" type="button">→ חזרה ל-9.1: מחלקה כעצם ושרשרת class</button>
                         <button class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs md:text-sm font-black shadow-sm transition cursor-pointer flex items-center gap-2" onclick="showTab('tab-9-3')" type="button">
                             <span>המשך ליחידה 9.3: חוקים 1–5 ואיתור מתודות בהיררכיה</span>
@@ -1814,7 +1924,54 @@ translucentBlue <span class="st-sel">isKindOf:</span> <span class="st-cls">Color
                     </div>
 
                     <!-- Bottom Navigation -->
-                    <div class="mt-8 pt-5 border-t border-violet-100 flex justify-between items-center">
+                    
+<!-- YT-VIDEO-SUMMARY-START -->
+<div class="video-summary-card bg-white rounded-3xl border border-violet-200/90 shadow-sm overflow-hidden mt-8 mb-5" data-tab-host="tab-9-3">
+    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-violet-50/90 via-white to-purple-50/70 border-b border-violet-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                        <span>🎬</span>
+                        <span>סרטון סיכום • יחידה 9.3</span>
+                    </span>
+                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                </div>
+                <h3 class="text-base md:text-lg font-black text-violet-950 leading-snug mt-0.5">
+                    9.3 חוקים 1–5 ואיתור מתודות בהיררכיה
+                </h3>
+            </div>
+        </div>
+        <a href="https://www.youtube.com/watch?v=sKAbpOBOYSs&list=PLKi7hu5RRlC4"
+            target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+            <span>פתיחה ב-YouTube</span>
+            <span class="text-[11px]">↗</span>
+        </a>
+    </div>
+    <div class="p-4 md:p-5 bg-slate-50/70">
+        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-violet-200/80 shadow-md"
+            style="padding-top: 56.25%; background-color: #020617;"
+            data-yt-id="sKAbpOBOYSs"
+            data-yt-list="PLKi7hu5RRlC4"
+            data-yt-title="9.3 חוקים 1–5 ואיתור מתודות בהיררכיה - סרטון סיכום">
+            <iframe
+                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                title="9.3 חוקים 1–5 ואיתור מתודות בהיררכיה - סרטון סיכום"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+</div>
+<!-- YT-VIDEO-SUMMARY-END -->
+<div class="mt-8 pt-5 border-t border-violet-100 flex justify-between items-center">
                         <button class="px-4 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-900 border border-violet-200 text-xs md:text-sm font-bold transition cursor-pointer" onclick="showTab('tab-9-2')" type="button">→ חזרה ל-9.2: התפתחות מערכות 1–5 רמות</button>
                         <button class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs md:text-sm font-black shadow-sm transition cursor-pointer flex items-center gap-2" onclick="showTab('tab-9-4')" type="button">
                             <span>המשך ליחידה 9.4: חוקים 6–7, היררכיה מקבילה ואיתור new</span>
@@ -2150,7 +2307,54 @@ translucentBlue <span class="st-sel">isKindOf:</span> <span class="st-cls">Color
                     </div>
 
                     <!-- Bottom Navigation -->
-                    <div class="mt-8 pt-5 border-t border-violet-100 flex justify-between items-center">
+                    
+<!-- YT-VIDEO-SUMMARY-START -->
+<div class="video-summary-card bg-white rounded-3xl border border-violet-200/90 shadow-sm overflow-hidden mt-8 mb-5" data-tab-host="tab-9-4">
+    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-violet-50/90 via-white to-purple-50/70 border-b border-violet-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                        <span>🎬</span>
+                        <span>סרטון סיכום • יחידה 9.4</span>
+                    </span>
+                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                </div>
+                <h3 class="text-base md:text-lg font-black text-violet-950 leading-snug mt-0.5">
+                    9.4 חוקים 6–7, היררכיה מקבילה ואיתור new
+                </h3>
+            </div>
+        </div>
+        <a href="https://www.youtube.com/watch?v=EhCj8zC9ZVI&list=PLKi7hu5RRlC4"
+            target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+            <span>פתיחה ב-YouTube</span>
+            <span class="text-[11px]">↗</span>
+        </a>
+    </div>
+    <div class="p-4 md:p-5 bg-slate-50/70">
+        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-violet-200/80 shadow-md"
+            style="padding-top: 56.25%; background-color: #020617;"
+            data-yt-id="EhCj8zC9ZVI"
+            data-yt-list="PLKi7hu5RRlC4"
+            data-yt-title="9.4 חוקים 6–7, היררכיה מקבילה ואיתור new - סרטון סיכום">
+            <iframe
+                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                title="9.4 חוקים 6–7, היררכיה מקבילה ואיתור new - סרטון סיכום"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+</div>
+<!-- YT-VIDEO-SUMMARY-END -->
+<div class="mt-8 pt-5 border-t border-violet-100 flex justify-between items-center">
                         <button class="px-4 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-900 border border-violet-200 text-xs md:text-sm font-bold transition cursor-pointer" onclick="showTab('tab-9-3')" type="button">→ חזרה ל-9.3: חוקים 1–5 ואיתור מתודות</button>
                         <button class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs md:text-sm font-black shadow-sm transition cursor-pointer flex items-center gap-2" onclick="showTab('tab-9-5')" type="button">
                             <span>המשך ליחידה 9.5: חוקים 8–10, מחלקות הליבה ו-5 המשתנים</span>
@@ -2575,7 +2779,54 @@ translucentBlue <span class="st-sel">isKindOf:</span> <span class="st-cls">Color
                     </div>
 
                     <!-- Bottom Navigation -->
-                    <div class="mt-8 pt-5 border-t border-violet-100 flex justify-between items-center">
+                    
+<!-- YT-VIDEO-SUMMARY-START -->
+<div class="video-summary-card bg-white rounded-3xl border border-violet-200/90 shadow-sm overflow-hidden mt-8 mb-5" data-tab-host="tab-9-5">
+    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-violet-50/90 via-white to-purple-50/70 border-b border-violet-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                        <span>🎬</span>
+                        <span>סרטון סיכום • יחידה 9.5</span>
+                    </span>
+                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                </div>
+                <h3 class="text-base md:text-lg font-black text-violet-950 leading-snug mt-0.5">
+                    9.5 חוקים 8–10, מחלקות הליבה ו-5 המשתנים
+                </h3>
+            </div>
+        </div>
+        <a href="https://www.youtube.com/watch?v=mgjdye4OFkk&list=PLKi7hu5RRlC4"
+            target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+            <span>פתיחה ב-YouTube</span>
+            <span class="text-[11px]">↗</span>
+        </a>
+    </div>
+    <div class="p-4 md:p-5 bg-slate-50/70">
+        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-violet-200/80 shadow-md"
+            style="padding-top: 56.25%; background-color: #020617;"
+            data-yt-id="mgjdye4OFkk"
+            data-yt-list="PLKi7hu5RRlC4"
+            data-yt-title="9.5 חוקים 8–10, מחלקות הליבה ו-5 המשתנים - סרטון סיכום">
+            <iframe
+                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                title="9.5 חוקים 8–10, מחלקות הליבה ו-5 המשתנים - סרטון סיכום"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+</div>
+<!-- YT-VIDEO-SUMMARY-END -->
+<div class="mt-8 pt-5 border-t border-violet-100 flex justify-between items-center">
                         <button class="px-4 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-900 border border-violet-200 text-xs md:text-sm font-bold transition cursor-pointer" onclick="showTab('tab-9-4')" type="button">→ חזרה ל-9.4: חוקים 6–7 ואיתור new</button>
                         <button class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs md:text-sm font-black shadow-sm transition cursor-pointer flex items-center gap-2" onclick="showTab('tab-9-6')" type="button">
                             <span>המשך ליחידה 9.6: ניתוח קוד רפלקטיבי ומעקבים מתקדמים</span>
@@ -3072,7 +3323,54 @@ count <span class="st-op">:=</span> <span class="st-num">0</span>.
                     </div>
 
                     <!-- Bottom Navigation -->
-                    <div class="mt-8 pt-5 border-t border-violet-100 flex justify-between items-center">
+                    
+<!-- YT-VIDEO-SUMMARY-START -->
+<div class="video-summary-card bg-white rounded-3xl border border-violet-200/90 shadow-sm overflow-hidden mt-8 mb-5" data-tab-host="tab-9-6">
+    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-violet-50/90 via-white to-purple-50/70 border-b border-violet-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                        <span>🎬</span>
+                        <span>סרטון סיכום • יחידה 9.6</span>
+                    </span>
+                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                </div>
+                <h3 class="text-base md:text-lg font-black text-violet-950 leading-snug mt-0.5">
+                    9.6 ניתוח קוד רפלקטיבי ומעקבים מתקדמים
+                </h3>
+            </div>
+        </div>
+        <a href="https://www.youtube.com/watch?v=QVYwGiUYjqc&list=PLKi7hu5RRlC4"
+            target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+            <span>פתיחה ב-YouTube</span>
+            <span class="text-[11px]">↗</span>
+        </a>
+    </div>
+    <div class="p-4 md:p-5 bg-slate-50/70">
+        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-violet-200/80 shadow-md"
+            style="padding-top: 56.25%; background-color: #020617;"
+            data-yt-id="QVYwGiUYjqc"
+            data-yt-list="PLKi7hu5RRlC4"
+            data-yt-title="9.6 ניתוח קוד רפלקטיבי ומעקבים מתקדמים - סרטון סיכום">
+            <iframe
+                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                title="9.6 ניתוח קוד רפלקטיבי ומעקבים מתקדמים - סרטון סיכום"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+</div>
+<!-- YT-VIDEO-SUMMARY-END -->
+<div class="mt-8 pt-5 border-t border-violet-100 flex justify-between items-center">
                         <button class="px-4 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-900 border border-violet-200 text-xs md:text-sm font-bold transition cursor-pointer" onclick="showTab('tab-9-5')" type="button">→ חזרה ל-9.5: חוקים 8–10 ומחלקות הליבה</button>
                         <button class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs md:text-sm font-black shadow-sm transition cursor-pointer flex items-center gap-2" onclick="showTab('tab-9-7')" type="button">
                             <span>המשך ליחידה 9.7: כרטיסיות 3D וטבלת ייחוס מסכמת</span>
@@ -3302,7 +3600,54 @@ count <span class="st-op">:=</span> <span class="st-num">0</span>.
                     </div>
 
                     <!-- Bottom Navigation -->
-                    <div class="mt-8 pt-5 border-t border-violet-100 flex justify-between items-center">
+                    
+<!-- YT-VIDEO-SUMMARY-START -->
+<div class="video-summary-card bg-white rounded-3xl border border-violet-200/90 shadow-sm overflow-hidden mt-8 mb-5" data-tab-host="tab-9-7">
+    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-violet-50/90 via-white to-purple-50/70 border-b border-violet-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                        <span>🎬</span>
+                        <span>סרטון סיכום • יחידה 9.7</span>
+                    </span>
+                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                </div>
+                <h3 class="text-base md:text-lg font-black text-violet-950 leading-snug mt-0.5">
+                    9.7 כרטיסיות 3D וטבלת ייחוס מסכמת
+                </h3>
+            </div>
+        </div>
+        <a href="https://www.youtube.com/watch?v=DSRH1fDiWlY&list=PLKi7hu5RRlC4"
+            target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+            <span>פתיחה ב-YouTube</span>
+            <span class="text-[11px]">↗</span>
+        </a>
+    </div>
+    <div class="p-4 md:p-5 bg-slate-50/70">
+        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-violet-200/80 shadow-md"
+            style="padding-top: 56.25%; background-color: #020617;"
+            data-yt-id="DSRH1fDiWlY"
+            data-yt-list="PLKi7hu5RRlC4"
+            data-yt-title="9.7 כרטיסיות 3D וטבלת ייחוס מסכמת - סרטון סיכום">
+            <iframe
+                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                title="9.7 כרטיסיות 3D וטבלת ייחוס מסכמת - סרטון סיכום"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+</div>
+<!-- YT-VIDEO-SUMMARY-END -->
+<div class="mt-8 pt-5 border-t border-violet-100 flex justify-between items-center">
                         <button class="px-4 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-900 border border-violet-200 text-xs md:text-sm font-bold transition cursor-pointer" onclick="showTab('tab-9-6')" type="button">→ חזרה ל-9.6: ניתוח קוד רפלקטיבי</button>
                         <button class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs md:text-sm font-black shadow-sm transition cursor-pointer flex items-center gap-2" onclick="navigateToLocalFile('index.html', false)" type="button">
                             <span>סיום פרק 9 והקורס כולו!</span>
@@ -3950,6 +4295,8 @@ count <span class="st-op">:=</span> <span class="st-num">0</span>.
     }
 
     function setStudyMode(mode, silent) {
+            if (typeof syncOopSummaryVideoPlacement === "function") syncOopSummaryVideoPlacement(mode);
+            if (typeof pauseAllSummaryVideos === "function") pauseAllSummaryVideos();
         if (!['deep', 'basic', 'fast'].includes(mode)) mode = 'deep';
         currentStudyMode = mode;
         document.body.classList.remove('study-mode-deep', 'study-mode-basic', 'study-mode-fast');
@@ -3991,6 +4338,7 @@ count <span class="st-op">:=</span> <span class="st-num">0</span>.
     }
 
     function showTab(tabId) {
+            if (typeof pauseAllSummaryVideos === "function") pauseAllSummaryVideos();
         currentActiveTabId = tabId;
         document.querySelectorAll('.tab-content').forEach(tab => {
             tab.classList.remove('active');
@@ -4047,7 +4395,7 @@ count <span class="st-op">:=</span> <span class="st-num">0</span>.
         }
     }
 
-    function navigateToLocalFile('index.html', false) {
+    function showCourseCompleteModal() {
         const m = document.getElementById('next-chapter-modal');
         const titleEl = document.getElementById('nav-modal-title');
         const bodyEl = document.getElementById('nav-modal-body');
@@ -5698,5 +6046,114 @@ count <span class="st-op">:=</span> <span class="st-num">0</span>.
     <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'
         data-cf-beacon='{"token": "c8628b533416460cbb4be9e1b68a786d"}'></script>
     <!-- End Cloudflare Web Analytics -->
+
+
+<script id="yt-summary-video-script">
+/* YT-VIDEO-SUMMARY-JS */
+function syncOopSummaryVideoPlacement(mode) {
+    const activeMode = mode
+        || document.body.getAttribute('data-study-mode')
+        || (document.body.classList.contains('study-mode-fast') ? 'fast'
+            : document.body.classList.contains('study-mode-basic') ? 'basic' : 'deep');
+
+    document.querySelectorAll('.video-summary-card[data-tab-host]').forEach(card => {
+        const tab = document.getElementById(card.getAttribute('data-tab-host'));
+        if (!tab) return;
+        const view = tab.querySelector('.' + activeMode + '-mode-view') || tab.querySelector('.deep-mode-view');
+        if (!view) return;
+
+        const navBtns = view.querySelectorAll('button[onclick*="showTab("], a[href*=".html"]');
+        let navBar = null;
+        for (let i = navBtns.length - 1; i >= 0; i--) {
+            const p = navBtns[i].parentElement;
+            if (p && p.tagName === 'DIV' && p !== view && view.contains(p)) {
+                const cls = p.className || '';
+                if (cls.includes('justify-') || cls.includes('border-t') || cls.includes('nav')) {
+                    navBar = p;
+                    break;
+                }
+            }
+        }
+        if (navBar && navBar.parentElement) {
+            if (card.nextElementSibling !== navBar) {
+                navBar.parentElement.insertBefore(card, navBar);
+            }
+        } else if (card.parentElement !== view || card.nextElementSibling !== null) {
+            view.appendChild(card);
+        }
+    });
+}
+
+function pauseAllSummaryVideos() {
+    document.querySelectorAll('.yt-summary-iframe').forEach(frame => {
+        try {
+            if (frame.contentWindow) {
+                frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
+            }
+        } catch (e) {}
+    });
+}
+
+function initYouTubeSummaryPlayers() {
+    const isHttpOrigin = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+        && window.location.origin && window.location.origin !== 'null';
+
+    document.querySelectorAll('.yt-player-slot[data-yt-id]').forEach(slot => {
+        const videoId = slot.getAttribute('data-yt-id');
+        const listId = slot.getAttribute('data-yt-list') || '';
+        const title = slot.getAttribute('data-yt-title') || 'סרטון סיכום';
+        const watchUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(videoId) + (listId ? '&list=' + encodeURIComponent(listId) : '');
+        const iframe = slot.querySelector('.yt-summary-iframe');
+
+        if (isHttpOrigin && iframe) {
+            const params = new URLSearchParams({
+                rel: '0',
+                enablejsapi: '1',
+                origin: window.location.origin
+            });
+            iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            if (!iframe.getAttribute('src')) {
+                iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(videoId) + '?' + params.toString();
+            }
+        } else if (!isHttpOrigin && !slot.dataset.ytFallbackReady) {
+            slot.dataset.ytFallbackReady = '1';
+            slot.innerHTML = '';
+            const link = document.createElement('a');
+            link.href = watchUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.className = 'group absolute inset-0 block w-full h-full overflow-hidden';
+            link.title = title;
+
+            const img = document.createElement('img');
+            img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(videoId) + '/maxresdefault.jpg';
+            img.alt = title;
+            img.className = 'w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-300';
+            img.onerror = function() {
+                if (!this.dataset.fb) {
+                    this.dataset.fb = '1';
+                    this.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(videoId) + '/hqdefault.jpg';
+                }
+            };
+
+            const overlay = document.createElement('div');
+            overlay.className = 'absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/10 flex flex-col items-center justify-center p-4';
+            overlay.innerHTML = '<div class="w-16 h-12 md:w-20 md:h-14 rounded-2xl bg-red-600/95 group-hover:bg-red-600 group-hover:scale-110 text-white flex items-center justify-center shadow-2xl transition-all duration-200"><svg viewBox="0 0 24 24" class="w-8 h-8 md:w-10 md:h-10" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg></div><div class="mt-3 px-3 py-1 rounded-full bg-black/75 backdrop-blur-xs text-white text-xs font-bold border border-white/20 text-center">צפייה ב-YouTube</div>';
+
+            link.appendChild(img);
+            link.appendChild(overlay);
+            slot.appendChild(link);
+        }
+    });
+    syncOopSummaryVideoPlacement();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initYouTubeSummaryPlayers);
+} else {
+    initYouTubeSummaryPlayers();
+}
+</script>
+
 </body>
 </html>
