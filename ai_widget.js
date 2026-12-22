@@ -233,12 +233,12 @@
         }
     };
 
+    let injected = false;
     window.addEventListener('DOMContentLoaded', injectWidget);
     if (document.readyState === 'complete' || document.readyState === 'interactive') {
         injectWidget();
     }
 
-    let injected = false;
     function injectWidget() {
         if (injected) return;
         // Never inject AI widget on index.html (the main course menu)
@@ -260,7 +260,7 @@
         }
 
         const widgetHTML = `
-            <div id="ai-widget-container" class="no-invert" style="position: fixed; bottom: 1.5rem; left: 1.5rem; z-index: 9000;" dir="rtl">
+            <div id="ai-widget-container" class="no-invert" style="position: fixed; bottom: 1.5rem; left: 1.5rem; z-index: 45;" dir="rtl">
                 
                 <button id="ai-fab-btn" class="ai-fab-btn group" title="גרור או פתח את העוזר החכם">
                     <div class="ai-rainbow-spin-bg"></div>
@@ -1017,9 +1017,11 @@
 
     window.toggleAIPanel = function () {
         const panel = document.getElementById('ai-panel');
+        const container = document.getElementById('ai-widget-container');
         if (panel.classList.contains('hidden')) {
             panel.classList.remove('hidden');
             panel.classList.add('flex');
+            if (container) container.style.zIndex = '9990';
             if (isFirstTime) {
                 localStorage.setItem('ai_widget_visited', 'true');
                 isFirstTime = false;
@@ -1028,6 +1030,7 @@
         } else {
             panel.classList.add('hidden');
             panel.classList.remove('flex');
+            if (container) container.style.zIndex = '45';
         }
     };
 
@@ -1224,7 +1227,12 @@
         const activeStep = document.querySelector('.step-container.active');
         const activeTab = document.querySelector('.tab-content.active, .tab-content:not(.hidden), section[id^="tab-"]:not(.hidden)');
 
-        if (activeStep) {
+        const activeExamArea = document.getElementById('examMainQuestionArea') || document.getElementById('exam-reader-view');
+        if (activeExamArea && activeExamArea.offsetParent !== null && activeExamArea.innerText.trim().length > 40) {
+            const exTitleEl = document.querySelector('#examsWorkspace h2, #examPureModeBar, #exam-reader-title, .exam-title, h1');
+            const exTitle = exTitleEl ? (exTitleEl.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 160) : '';
+            viewContext = (exTitle ? 'מבחן פעיל: ' + exTitle + '\n\n' : '') + activeExamArea.innerText.trim();
+        } else         if (activeStep) {
             viewContext = activeStep.innerText.trim();
         } else if (activeTab) {
             viewContext = activeTab.innerText.trim();
