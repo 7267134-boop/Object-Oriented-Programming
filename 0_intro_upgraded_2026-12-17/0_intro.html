@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>תכנות מונחה עצמים (20906) — יחידה 0: מבוא והקדמה</title>
+    <meta name="ai-document-summary" content="יחידת פתיחה ומבוא מקיפה ומעמיקה לקורס תכנות מונחה עצמים (20906) של האוניברסיטה הפתוחה. הדף מחולק ל-3 לשוניות אינטראקטיביות: 1. 'קצת על הקורס' – מטרות הקורס, פילוסופיית Pure OOP מול שפות היברידיות, שפת Smalltalk-80 וסביבת Squeak, 4 חטיבות הידע ו-9 פרקי הליבה. 2. 'קצת על האתר' – מדריך מקיף לפורטל הלמידה, שלושת מצבי הלימוד (מעמיק, בסיסי, מהיר), סימולציות גרפיות, שאלות אמריקאיות, מאגר המבחנים וה-AI Widget. 3. 'קצת על המבחן' – ניתוח מעמיק של בחינת הגמר, ארכיטקטורת הניקוד, 7 ארכיטיפי השאלות, 5 מלכודות המבחן הנפוצות ואסטרטגיית הזהב להוצאת 100.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#7c3aed',
+                        'primary-dark': '#5b21b6',
+                        accent: '#d946ef',
+                        brandviolet: '#8b5cf6',
+                        brandfuchsia: '#d946ef',
+                        brandindigo: '#4f46e5',
+                        dark: '#0f172a',
+                        darker: '#1e1b4b',
+                        codebg: '#0f172a',
+                        highlight: '#c084fc'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(circle at 1px 1px, rgba(124, 58, 237, 0.06) 1px, transparent 0);
+            background-size: 28px 28px;
+            font-family: 'Heebo', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+            animation: slideUp 0.35s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes violet-ambient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .sidebar-animated-mesh {
+            background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 25%, #fae8ff 50%, #eef2ff 75%, #ffffff 100%);
+            background-size: 250% 250%;
+            animation: violet-ambient-shift 12s ease infinite;
+        }
+
+        .nav-group-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #5b21b6;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.5rem;
+            padding-right: 0.5rem;
+        }
+
+        .nav-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border-radius: 0.85rem;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #1e293b;
+            border: 1px solid rgba(196, 181, 253, 0.45);
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: right;
+            line-height: 1.35;
+            cursor: pointer;
+        }
+
+        .nav-btn:hover {
+            background: rgba(237, 233, 254, 0.92);
+            color: #4c1d95;
+            border-color: #a78bfa;
+            transform: translateX(-2px);
+        }
+
+        .nav-btn.active-nav {
+            background: linear-gradient(135deg, #ddd6fe 0%, #f5d0fe 55%, #c7d2fe 100%) !important;
+            color: #3b0764 !important;
+            font-weight: 800 !important;
+            border-color: #8b5cf6 !important;
+            box-shadow: 0 4px 14px -2px rgba(124, 58, 237, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+            transform: translateX(-3px);
+        }
+
+        #sidebar-toggle-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 45;
+            width: 1.65rem;
+            height: 4.2rem;
+            background: linear-gradient(135deg, #f5f3ff, #ddd6fe);
+            color: #6d28d9;
+            border-radius: 0.6rem 0 0 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: -3px 0 10px rgba(109, 40, 217, 0.18);
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s, color 0.2s;
+            border: 1px solid #c4b5fd;
+            border-right: none;
+        }
+
+        #sidebar-toggle-btn:hover {
+            background: linear-gradient(135deg, #ddd6fe, #f5d0fe);
+            color: #4c1d95;
+        }
+
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn {
+            right: 20rem;
+        }
+
+        body.sidebar-collapsed #sidebar-toggle-btn {
+            right: 0;
+            border-right: 1px solid #c4b5fd;
+            border-radius: 0.6rem 0 0 0.6rem;
+        }
+
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        #sidebar-toggle-icon {
+            transition: transform 0.3s ease;
+        }
+
+        aside {
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+
+        .sidebar-collapsed aside {
+            width: 0 !important;
+            min-width: 0 !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .violet-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .violet-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .violet-scroll::-webkit-scrollbar-thumb {
+            background: #c4b5fd;
+            border-radius: 9999px;
+        }
+
+        .violet-scroll::-webkit-scrollbar-thumb:hover {
+            background: #7c3aed;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 4px 20px -2px rgba(124, 58, 237, 0.05);
+        }
+
+        .glass-card-hover {
+            transition: all 0.25s ease;
+        }
+
+        .glass-card-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -4px rgba(124, 58, 237, 0.12);
+            border-color: rgba(167, 139, 250, 0.6);
+        }
+
+        .code-tag {
+            font-family: 'JetBrains Mono', Consolas, monospace;
+            direction: ltr;
+            unicode-bidi: isolate;
+            display: inline-block;
+        }
+
+        .ltr-inline {
+            direction: ltr;
+            unicode-bidi: isolate;
+            display: inline-block;
+        }
+
+        /* Clean White-Surface Interactive Simulation Cards (Networking Standard) */
+        .sim-card {
+            background: #ffffff;
+            border: 1.5px solid #ddd6fe;
+            border-radius: 1.15rem;
+            box-shadow: 0 6px 24px -6px rgba(124, 58, 237, 0.10);
+            overflow: hidden;
+        }
+
+        .sim-stage {
+            background: #ffffff;
+            border: 1px solid #ede9fe;
+            border-radius: 0.9rem;
+        }
+
+        .sim-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1.5px solid #ddd6fe;
+            background: #ffffff;
+            color: #4c1d95;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .sim-btn:hover {
+            background: #f5f3ff;
+            border-color: #8b5cf6;
+            transform: translateY(-1px);
+        }
+
+        .sim-btn.sim-btn-active { color: #ffffff !important;
+            background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+            color: #ffffff !important;
+            border-color: #6d28d9 !important;
+            box-shadow: 0 4px 12px -2px rgba(124, 58, 237, 0.35);
+        }
+
+        .diagram-frame {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 0px rgba(124, 58, 237, 0)); }
+            50% { filter: drop-shadow(0 0 8px rgba(124, 58, 237, 0.45)); }
+        }
+
+        .svg-pulse {
+            animation: pulseGlow 1.6s ease-in-out infinite;
+        }
+
+        .svg-smooth {
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes dashFlow {
+            from { stroke-dashoffset: 28; }
+            to { stroke-dashoffset: 0; }
+        }
+
+        .svg-dash-flow {
+            stroke-dasharray: 7 5;
+            animation: dashFlow 1.1s linear infinite;
+        }
+
+        @media (max-width: 768px) {
+            body:not(.sidebar-collapsed) aside {
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                width: 18rem !important;
+                z-index: 40;
+            }
+            body:not(.sidebar-collapsed) #sidebar-toggle-btn {
+                right: 18rem;
+            }
+        }
+    </style>
+    <script src="theme-manager.js"></script>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238b5cf6'%3E%3Cpath d='M12 1.5l9 5.2v10.6l-9 5.2-9-5.2V6.7l9-5.2zm0 2.3L5.2 8.3 12 12.2l6.8-3.9L12 3.8zm-7.8 6.2v7.7l6.8 3.9v-7.7L4.2 10zm15.6 0l-6.8 3.9v7.7l6.8-3.9V10z'/%3E%3C/svg%3E">
+</head>
+
+<body class="antialiased h-screen flex overflow-hidden text-slate-800">
+
+    <!-- Sidebar Toggle Floating Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()" title="הצג / הסתר סרגל ניווט">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-80 sidebar-animated-mesh text-slate-800 flex flex-col h-full shadow-[-4px_0_25px_rgba(124,58,237,0.08)] z-20 flex-shrink-0 border-l border-purple-200">
+        
+        <!-- Header / Notebook Box -->
+        <div class="p-4 border-b border-purple-200/80 bg-white/40 backdrop-blur-md">
+            <div class="relative bg-gradient-to-br from-white to-purple-50/70 p-3.5 border border-purple-200 shadow-[2px_2px_0px_#c4b5fd] rounded-xl mb-3">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">
+                        0
+                    </span>
+                    <strong class="text-slate-900 font-extrabold text-[0.98rem]">יחידה 0: מבוא והקדמה</strong>
+                </div>
+                <span class="text-[0.82rem] text-purple-900/80 font-medium leading-tight block">
+                    שער הכניסה לקורס, לאתר האינטראקטיבי ולבחינת הגמר.
+                </span>
+            </div>
+
+            <!-- Back to Main Menu Button -->
+            <a class="group relative overflow-hidden flex items-center justify-between p-2.5 bg-white/70 hover:bg-white border border-purple-200/90 hover:border-purple-300 rounded-xl transition-all shadow-xs"
+                href="index.html">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-violet-500 animate-pulse"></span>
+                    <span class="font-bold text-xs text-slate-800 group-hover:text-purple-900">חזרה לתפריט הראשי</span>
+                </div>
+                <div class="w-6 h-6 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600 group-hover:bg-purple-100 group-hover:text-purple-700">
+                    <i class="fa-solid fa-house text-xs"></i>
+                </div>
+            </a>
+        </div>
+
+        <!-- 3 Main Tabs Nav Items -->
+        <div class="flex-1 overflow-y-auto violet-scroll px-3.5 pt-4 pb-4 space-y-3">
+            <div class="nav-group-title">לשוניות המדריך</div>
+
+            <!-- Tab 1 Button -->
+            <button class="nav-btn active-nav" id="btn-about-course" onclick="showTab('about-course')">
+                <span class="text-xl ml-2.5">🎓</span>
+                <div class="text-right flex-1">
+                    <div class="font-bold text-[0.92rem]">1. קצת על הקורס</div>
+                    <div class="text-[0.74rem] text-purple-800/80 font-normal">Pure OOP, Smalltalk ו-9 הפרקים</div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-xs opacity-60"></i>
+            </button>
+
+            <!-- Tab 2 Button -->
+            <button class="nav-btn" id="btn-about-site" onclick="showTab('about-site')">
+                <span class="text-xl ml-2.5">🌐</span>
+                <div class="text-right flex-1">
+                    <div class="font-bold text-[0.92rem]">2. קצת על האתר</div>
+                    <div class="text-[0.74rem] text-slate-500 font-normal">3 מצבי לימוד, סימולציות ו-AI</div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-xs opacity-60"></i>
+            </button>
+
+            <!-- Tab 3 Button -->
+            <button class="nav-btn" id="btn-about-exam" onclick="showTab('about-exam')">
+                <span class="text-xl ml-2.5">📝</span>
+                <div class="text-right flex-1">
+                    <div class="font-bold text-[0.92rem]">3. קצת על המבחן</div>
+                    <div class="text-[0.74rem] text-slate-500 font-normal">מבנה, 7 ארכיטיפים ואסטרטגיה ל-100</div>
+                </div>
+                <i class="fa-solid fa-chevron-left text-xs opacity-60"></i>
+            </button>
+
+            <!-- Useful Quick Links Box -->
+            <div class="mt-6 pt-4 border-t border-purple-200/70">
+                <div class="nav-group-title">קיצורי דרך מרכזיים</div>
+                <div class="space-y-1.5 text-xs font-medium">
+                    <a href="summary.html" class="flex items-center justify-between p-2 rounded-lg bg-white/60 hover:bg-purple-100/70 text-slate-700 hover:text-purple-900 border border-purple-100 transition">
+                        <span>📑 מחברת הסיכום המלאה (9 הפרקים)</span>
+                        <i class="fa-solid fa-arrow-left text-[10px] text-purple-400"></i>
+                    </a>
+                    <a href="exams.html" class="flex items-center justify-between p-2 rounded-lg bg-white/60 hover:bg-purple-100/70 text-slate-700 hover:text-purple-900 border border-purple-100 transition">
+                        <span>🏆 מאגר בחינות גמר ופתרונות מלאים</span>
+                        <i class="fa-solid fa-arrow-left text-[10px] text-purple-400"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Bottom Footer -->
+        <div class="mt-auto p-3 border-t border-purple-200/80 bg-white/50 backdrop-blur-md flex flex-col gap-2">
+            <a class="group relative overflow-hidden flex items-center justify-center gap-2 px-3 py-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white rounded-xl transition-all font-bold text-xs shadow-md"
+                href="20906_1.html">
+                <span>כניסה לפרק 1: יסודות ה-OOP</span>
+                <i class="fa-solid fa-arrow-left text-xs group-hover:-translate-x-1 transition-transform"></i>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-5xl mx-auto p-6 sm:p-10 lg:p-14 pb-28">
+
+            <!-- =================================================================== -->
+            <!-- TAB 1: ABOUT COURSE (קצת על הקורס) -->
+            <!-- =================================================================== -->
+            <div class="tab-content active" id="about-course">
+                
+                <!-- Hero Header -->
+                <header class="mb-10 pb-6 border-b border-purple-200">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-full font-bold text-xs mb-3 shadow-sm tracking-wide">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>מדריך ומבוא לקורס 20906 • 4 נ"ז</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight font-sans mb-3">
+                        1. קצת על הקורס: תכנות מונחה עצמים
+                    </h1>
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl">
+                        ברוכים הבאים לאחד הקורסים המרתקים והמעצבים ביותר בתואר למדעי המחשב ולהנדסת תוכנה. כאן לא משננים תחביר של עוד שפת תכנות שגרתית – כאן לומדים <strong class="text-purple-900">לחשוב מונחה עצמים באופן טהור (Pure OOP)</strong>, להבין מנגנוני הפשטה לעומק, ולראות איך מערכת שלמה בנויה מעצמים ששולחים הודעות זה לזה.
+                    </p>
+                </header>
+
+                <div class="space-y-10 text-slate-700 text-base leading-relaxed">
+
+                    <!-- Course Official Profile Bar (Grounded in 20906-5044.pdf) -->
+                    <section class="glass-card p-6 sm:p-7 rounded-2xl">
+                        <div class="flex items-center gap-2.5 mb-4">
+                            <span class="w-8 h-8 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center text-sm font-black">
+                                <i class="fa-solid fa-book-open"></i>
+                            </span>
+                            <h2 class="text-xl font-bold text-slate-900">תעודת זהות של הקורס (על פי מדריך הלמידה 20906-5044)</h2>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                            <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-200 space-y-1.5">
+                                <div class="font-black text-purple-900 text-sm">דרישות קדם (ובלי לחץ מ-Smalltalk)</div>
+                                <p class="text-slate-600 leading-relaxed">
+                                    נדרש ידע קודם ב<strong>מבני נתונים ומבוא לאלגוריתמים (20407)</strong> והיכרות בסיסית עם שפת OOP כלשהי (כגון Java). <strong>אין שום דרישה לידע קודם ב-Smalltalk</strong> – לומדים אותה מאפס.
+                                </p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-1.5">
+                                <div class="font-black text-indigo-900 text-sm">ספרי הלימוד ומדריך הקורס</div>
+                                <p class="text-slate-600 leading-relaxed">
+                                    ספר הלימוד העיקרי הוא <strong class="ltr-inline">Squeak by Example</strong> (Black et al., 2007), לצד פרקים מ-<strong class="ltr-inline">Object-Oriented Programming</strong> (Timothy Budd, מהדורה 3, 2002) ומדריך הלמידה של האו"פ (בניה, לורנץ ומנור).
+                                </p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-fuchsia-50/50 border border-fuchsia-200 space-y-1.5">
+                                <div class="font-black text-fuchsia-900 text-sm">סביבת העבודה Squeak</div>
+                                <p class="text-slate-600 leading-relaxed">
+                                    סביבת פיתוח פתוחה וחינמית תואמת <strong class="ltr-inline">Smalltalk-80</strong>, שכתובה בעצמה ב-Smalltalk ובעלת ממשק גרפי עשיר (ששימש אף את אולפני <strong>Disney</strong>!). הקורס כולל מטלות תכנות מעשיות (ממ"נים) לתרגול שוטף.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    <!-- Section 1: The Core Philosophy -->
+                    <section class="glass-card p-6 sm:p-8 rounded-2xl">
+                        <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-sm font-black">1</span>
+                            מהות הקורס: מודל טהור (Pure OOP) מול שפות היברידיות
+                        </h2>
+                        
+                        <p class="mb-4">
+                            רוב הסטודנטים מגיעים לקורס כשהם מכירים שפות כגון <strong>Java, C++, C# או Python</strong>. שפות אלו מוגדרות כ-<strong>שפות היברידיות (Hybrid OOP)</strong>: הן משלבות מנגנוני עצמים לצד תכנות פרוצדורלי קלאסי – למשל, משתנים "פרימיטיביים" כמו <code class="code-tag text-purple-700">int</code> ו-<code class="code-tag text-purple-700">boolean</code> שאינם עצמים, פקודות בקרה חיצוניות של הקומפיילר כמו <code class="code-tag text-purple-700">if</code> ו-<code class="code-tag text-purple-700">for</code>, ופונקציות סטטיות שאינן שייכות לאף מופע.
+                        </p>
+
+                        <p class="mb-6">
+                            מדוע הקורס בוחר דווקא ב-<strong>Smalltalk-80</strong> ובסביבת <strong>Squeak</strong>? בדיוק כמו <code class="code-tag">LISP</code> ו-<code class="code-tag">LOGO</code>, שפת Smalltalk (שפותחה ב-<strong>Xerox PARC</strong> על ידי אלן קיי, דן אינגלס ואדל גולדברג) מבוססת על <strong>מנגנון הפשטה אחד, פשוט וקליט</strong> והיא כמעט נטולת תחביר. כל פעולה בתוכנית היא הגדרת עצמים ושליחת הודעות – ולכן אי-אפשר "לברוח" להרגלים פרוצדורליים ישנים.
+                        </p>
+
+                        <!-- Highlight Callout Box -->
+                        <div class="p-5 rounded-xl bg-gradient-to-r from-purple-50 via-indigo-50/50 to-pink-50 border-r-4 border-purple-600 shadow-sm mb-6">
+                            <div class="flex items-start gap-3">
+                                <span class="text-2xl mt-0.5">💡</span>
+                                <div>
+                                    <strong class="text-purple-950 text-lg block mb-1">חוק היסוד של Smalltalk: הכל הוא עצם! (Everything is an Object)</strong>
+                                    <p class="text-purple-900/90 text-sm leading-relaxed">
+                                        ב-Smalltalk אין שום יוצא מן הכלל: המספר <code class="code-tag font-bold">5</code> הוא עצם; מחרוזת היא עצם; קטע קוד בסוגריים מרובעים הוא עצם שנקרא <code class="code-tag font-bold">BlockClosure</code> (בלוק קוד שאפשר להעביר כפרמטר ולהריץ מאוחר יותר); תנאים ולולאות אינם מילות מפתח אלא <strong>הודעות שנשלחות לעצמים בוליאניים</strong>; ואפילו המחלקות עצמן הן עצמים חיים בזיכרון, שהם מופעים של מטה-מחלקות!
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- INTERACTIVE SIMULATION 1 (Networking Style: #ffffff, 4 buttons, animated SVG) -->
+                        <div class="sim-card p-5 sm:p-6 mb-7" id="sim-pure-oop">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-violet-700 bg-violet-50 border border-violet-200 px-2.5 py-0.5 rounded-full mb-1">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                        <span>סימולציה חיה • Pure OOP</span>
+                                    </span>
+                                    <h3 class="text-lg font-black text-slate-900">הכול הוא עצם: שיגור הודעה בזמן אמת</h3>
+                                    <p class="text-xs text-slate-500">בחרו ביטוי ולחצו כדי לראות איך Smalltalk מתרגמת אותו לשליחת הודעה לעצם — בהשוואה לשפה היברידית.</p>
+                                </div>
+                                <div class="flex flex-wrap gap-2" role="group" aria-label="בחירת ביטוי לסימולציית הודעות">
+                                    <button type="button" dir="ltr" class="sim-btn sim-btn-active px-3 py-1.5 rounded-lg text-xs font-mono" data-oop-case="add" onclick="runOopSim('add')">3 + 4</button>
+                                    <button type="button" dir="ltr" class="sim-btn px-3 py-1.5 rounded-lg text-xs font-mono" data-oop-case="cond" onclick="runOopSim('cond')">true ifTrue:</button>
+                                    <button type="button" dir="ltr" class="sim-btn px-3 py-1.5 rounded-lg text-xs font-mono" data-oop-case="str" onclick="runOopSim('str')">'Hi' reversed</button>
+                                    <button type="button" dir="ltr" class="sim-btn px-3 py-1.5 rounded-lg text-xs font-mono" data-oop-case="cls" onclick="runOopSim('cls')">Color new</button>
+                                </div>
+                            </div>
+
+                            <div class="sim-stage p-3 sm:p-4">
+                                <svg id="svg-oop-sim" dir="ltr" viewBox="0 0 760 200" class="w-full h-auto" role="img" aria-label="אנימציית שליחת הודעה לעצם ב-Smalltalk">
+                                    <defs>
+                                        <marker id="oopArrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+                                        </marker>
+                                        <marker id="oopArrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                                        </marker>
+                                    </defs>
+                                    <rect x="0" y="0" width="760" height="200" fill="#ffffff" rx="12"/>
+
+                                    <!-- Sender Box (Left in LTR code flow) -->
+                                    <g id="oop-sender">
+                                        <rect x="24" y="46" width="160" height="106" rx="16" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="2"/>
+                                        <text x="104" y="72" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" font-weight="800" fill="#6d28d9">שולח (ביטוי קוד)</text>
+                                        <text id="oop-code-text" x="104" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="800" fill="#1e1b4b" direction="ltr">3 + 4</text>
+                                        <text id="oop-kind-text" x="104" y="132" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" font-weight="600" fill="#64748b">הודעה בינרית</text>
+                                    </g>
+
+                                    <!-- Path 1: Message Flight -->
+                                    <line x1="188" y1="86" x2="310" y2="86" stroke="#8b5cf6" stroke-width="2.5" class="svg-dash-flow" marker-end="url(#oopArrowViolet)"/>
+                                    <g id="oop-packet" class="svg-smooth" transform="translate(215, 48)">
+                                        <rect x="0" y="0" width="76" height="30" rx="8" fill="#7c3aed"/>
+                                        <text id="oop-msg-label" x="38" y="19" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#ffffff" direction="ltr">+ 4</text>
+                                    </g>
+
+                                    <!-- Receiver Object Circle (Center) -->
+                                    <g id="oop-receiver" class="svg-pulse">
+                                        <rect x="318" y="34" width="184" height="130" rx="22" fill="#faf5ff" stroke="#7c3aed" stroke-width="2.5"/>
+                                        <text x="410" y="58" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" font-weight="800" fill="#7c3aed">העצם המקבל (Receiver)</text>
+                                        <text id="oop-recv-val" x="410" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="20" font-weight="800" fill="#3b0764" direction="ltr">3</text>
+                                        <rect x="340" y="106" width="140" height="24" rx="12" fill="#ede9fe"/>
+                                        <text id="oop-recv-class" x="410" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#5b21b6" direction="ltr">SmallInteger</text>
+                                        <text id="oop-method-note" x="410" y="151" text-anchor="middle" font-family="Heebo, sans-serif" font-size="10.5" font-weight="600" fill="#64748b">מפעיל את המתודה +</text>
+                                    </g>
+
+                                    <!-- Path 2: Return Object -->
+                                    <line x1="506" y1="99" x2="582" y2="99" stroke="#059669" stroke-width="2.5" class="svg-dash-flow" marker-end="url(#oopArrowEmerald)"/>
+
+                                    <!-- Result Object Box (Right) -->
+                                    <g id="oop-result">
+                                        <rect x="590" y="46" width="146" height="106" rx="16" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2"/>
+                                        <text x="663" y="72" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" font-weight="800" fill="#047857">עצם תשובה מוחזר</text>
+                                        <text id="oop-res-val" x="663" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="18" font-weight="800" fill="#064e3b" direction="ltr">7</text>
+                                        <text id="oop-res-class" x="663" y="134" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#059669" direction="ltr">SmallInteger</text>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div class="mt-3.5 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                <div class="p-3 rounded-xl bg-purple-50/70 border border-purple-200">
+                                    <strong class="text-purple-900 block mb-0.5">🟣 ב-Smalltalk (Pure OOP):</strong>
+                                    <span id="oop-st-explain" class="text-slate-700 leading-relaxed">המספר 3 הוא עצם חי. אנחנו שולחים לו את ההודעה <code class="code-tag">+</code> עם הארגומנט <code class="code-tag">4</code>, והוא מחזיר עצם חדש: <code class="code-tag">7</code>.</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                    <strong class="text-slate-800 block mb-0.5">⚪ בשפה היברידית (Java / C++):</strong>
+                                    <span id="oop-hyb-explain" class="text-slate-600 leading-relaxed">המספר 3 הוא טיפוס פרימיטיבי (<code class="code-tag">int</code>), והסימן <code class="code-tag">+</code> הוא פקודת מעבד מובנית של הקומפיילר — לא שליחת הודעה לעצם.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pure vs Hybrid Table -->
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 mb-2">
+                            <table class="w-full text-right text-sm">
+                                <thead class="bg-purple-100/70 text-purple-950 font-bold border-b border-purple-200">
+                                    <tr>
+                                        <th class="p-3.5">מאפיין</th>
+                                        <th class="p-3.5">שפות היברידיות (Java, C++, Python)</th>
+                                        <th class="p-3.5 bg-purple-200/50 text-purple-900">Smalltalk-80 / Squeak (טהורה)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr class="hover:bg-slate-50/80">
+                                        <td class="p-3.5 font-bold text-slate-900">האם הכל עצם?</td>
+                                        <td class="p-3.5">לא. טיפוסים פרימיטיביים (<code class="code-tag">int, double, char</code>) אינם עצמים.</td>
+                                        <td class="p-3.5 font-bold text-purple-800 bg-purple-50/30">כן! אפילו המספר 3, התו 'a', והערך nil הם עצמים.</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/80">
+                                        <td class="p-3.5 font-bold text-slate-900">מבני בקרה (<code class="code-tag">if, while</code>)</td>
+                                        <td class="p-3.5">מילות מפתח שמורות של הקומפיילר השולטות בזרימה.</td>
+                                        <td class="p-3.5 font-bold text-purple-800 bg-purple-50/30">שליחת הודעות פולימורפיות (<code class="code-tag">ifTrue:ifFalse:</code>) לבוליאנים!</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/80">
+                                        <td class="p-3.5 font-bold text-slate-900">מחלקות בזיכרון</td>
+                                        <td class="p-3.5">תבניות סטטיות בזמן הידור (עם תמיכה חלקית ברפלקציה).</td>
+                                        <td class="p-3.5 font-bold text-purple-800 bg-purple-50/30">עצמים חיים בזמן ריצה, מופעים של מטה-מחלקות ייעודיות!</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/80">
+                                        <td class="p-3.5 font-bold text-slate-900">סביבת העבודה</td>
+                                        <td class="p-3.5">קובצי קוד טקסטואליים (.java, .cpp) הרצים בקונסולה.</td>
+                                        <td class="p-3.5 font-bold text-purple-800 bg-purple-50/30">עולם גרפי חי ומתמשך (Image &amp; Changes) שאינו "מתכבה".</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- Section 2: Roadmap of the 9 Chapters + SVG Diagram -->
+                    <section class="glass-card p-6 sm:p-8 rounded-2xl">
+                        <h2 class="text-2xl font-bold text-slate-900 mb-2 flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-sm font-black">2</span>
+                            מפת המסע של הקורס: 4 החטיבות ו-9 פרקי הליבה
+                        </h2>
+                        <p class="text-sm text-slate-600 mb-5">
+                            18 פרקי מדריך הלמידה הרשמי (<code class="code-tag">20906-5044</code>) מאוגדים כאן ל-<strong>9 פרקי ליבה מסודרים ב-4 חטיבות ידע</strong>. כל פרק נפתח במשפט "במילים פשוטות" כדי שתדעו מיד מה לומדים ולמה זה חשוב:
+                        </p>
+
+                        <!-- SVG DIAGRAM 1: 4-Division Course Journey Roadmap (#ffffff) -->
+                        <div class="diagram-frame mb-6">
+                            <div class="text-xs font-extrabold text-purple-900 mb-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-map text-violet-600"></i>
+                                <span>תרשים מפת המסע: מ"מה זה עצם?" ועד פסגת המטה-מחלקות</span>
+                            </div>
+                            <svg viewBox="0 0 820 148" class="w-full h-auto" role="img" aria-label="תרשים 4 חטיבות הידע ו-9 פרקי הקורס">
+                                <defs>
+                                    <marker id="roadArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b5cf6"/>
+                                    </marker>
+                                </defs>
+                                <rect x="0" y="0" width="820" height="148" fill="#ffffff" rx="10"/>
+
+                                <!-- Connecting Arrows (Right to Left for RTL progression) -->
+                                <line x1="612" y1="74" x2="584" y2="74" stroke="#a78bfa" stroke-width="2.5" marker-end="url(#roadArrow)"/>
+                                <line x1="414" y1="74" x2="386" y2="74" stroke="#a78bfa" stroke-width="2.5" marker-end="url(#roadArrow)"/>
+                                <line x1="216" y1="74" x2="188" y2="74" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#roadArrow)"/>
+
+                                <!-- Division A (Rightmost - Start) -->
+                                <rect x="616" y="18" width="188" height="112" rx="14" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.8"/>
+                                <rect x="668" y="28" width="84" height="20" rx="10" fill="#7c3aed"/>
+                                <text x="710" y="42" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" font-weight="800" fill="#ffffff">חטיבה א׳</text>
+                                <text x="710" y="68" text-anchor="middle" font-family="Heebo, sans-serif" font-size="13" font-weight="800" fill="#1e1b4b">יסודות ו-Squeak</text>
+                                <text x="710" y="88" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" fill="#475569">פרקים 1–2 (מדריך 1–5)</text>
+                                <text x="710" y="110" text-anchor="middle" font-family="Heebo, sans-serif" font-size="10.5" font-weight="700" fill="#6d28d9">הפשטה, עצם, Image ו-Quinto</text>
+
+                                <!-- Division B -->
+                                <rect x="418" y="18" width="162" height="112" rx="14" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.8"/>
+                                <rect x="457" y="28" width="84" height="20" rx="10" fill="#4f46e5"/>
+                                <text x="499" y="42" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" font-weight="800" fill="#ffffff">חטיבה ב׳</text>
+                                <text x="499" y="68" text-anchor="middle" font-family="Heebo, sans-serif" font-size="13" font-weight="800" fill="#1e1b4b">שפה, בלוקים והורשה</text>
+                                <text x="499" y="88" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" fill="#475569">פרקים 3–5 (מדריך 6–10)</text>
+                                <text x="499" y="110" text-anchor="middle" font-family="Heebo, sans-serif" font-size="10.5" font-weight="700" fill="#4338ca">קדימויות, Blocks, Lookup</text>
+
+                                <!-- Division C -->
+                                <rect x="220" y="18" width="162" height="112" rx="14" fill="#fdf4ff" stroke="#f0abfc" stroke-width="1.8"/>
+                                <rect x="259" y="28" width="84" height="20" rx="10" fill="#c026d3"/>
+                                <text x="301" y="42" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" font-weight="800" fill="#ffffff">חטיבה ג׳</text>
+                                <text x="301" y="68" text-anchor="middle" font-family="Heebo, sans-serif" font-size="13" font-weight="800" fill="#1e1b4b">אוספים ותכנון מבוזר</text>
+                                <text x="301" y="88" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" fill="#475569">פרקים 6–7 (מדריך 11–16)</text>
+                                <text x="301" y="110" text-anchor="middle" font-family="Heebo, sans-serif" font-size="10.5" font-weight="700" fill="#a21caf">Collections ו-8 המלכות</text>
+
+                                <!-- Division D (Leftmost - Peak!) -->
+                                <rect x="16" y="14" width="168" height="120" rx="14" fill="#faf5ff" stroke="#7c3aed" stroke-width="2.5"/>
+                                <rect x="44" y="24" width="112" height="22" rx="11" fill="#5b21b6"/>
+                                <text x="100" y="39" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" font-weight="800" fill="#ffffff">חטיבה ד׳ ★ שיא</text>
+                                <text x="100" y="66" text-anchor="middle" font-family="Heebo, sans-serif" font-size="13" font-weight="900" fill="#3b0764">Morphic ומטה-מחלקות</text>
+                                <text x="100" y="86" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" fill="#475569">פרקים 8–9 (מדריך 17–18)</text>
+                                <text x="100" y="110" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" font-weight="800" fill="#7c3aed">25–30 נק׳ עוגן בבחינה</text>
+                            </svg>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            
+                            <!-- Part 1 -->
+                            <div class="p-4 rounded-xl border border-purple-200 bg-purple-50/40 hover:bg-purple-50 transition">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-black px-2 py-0.5 rounded bg-purple-200 text-purple-900">חטיבה א' • פרק 1</span>
+                                    <span class="text-xs text-purple-700 font-bold">יסודות והפשטה</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-base mb-1">יסודות ה-OOP, התפתחות ההפשטה והמושג 'עצם'</h3>
+                                <p class="text-xs text-purple-900 font-semibold mb-1.5">למה זה חשוב? כאן מבינים איך התוכנה התפתחה מאסמבלי ועד מחלקות, ומה הופך נתון ל"עצם" אמיתי.</p>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    משבר התוכנה, תזת צ'רץ'-טיורינג מול ספיר-וורף, משל הפרחים של באד, 7 רמות ההפשטה, ADT (טיפוס נתונים מופשט) מול מחלקה, זהות/מצב/התנהגות, ניהול זיכרון ואיסוף אשפה (GC), זהות (<code class="code-tag">==</code>) מול שוויון ערכי (<code class="code-tag">=</code>), ושלוש רמות העתקה (<code class="code-tag">shallowCopy, copyTwoLevel, deepCopy</code>).
+                                </p>
+                            </div>
+
+                            <!-- Part 2 -->
+                            <div class="p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50 transition">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-black px-2 py-0.5 rounded bg-indigo-200 text-indigo-900">חטיבה א' • פרק 2</span>
+                                    <span class="text-xs text-indigo-700 font-bold">סביבת הפיתוח Squeak</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-base mb-1">סביבת Squeak, כלי הפיתוח ופרויקט Quinto</h3>
+                                <p class="text-xs text-indigo-900 font-semibold mb-1.5">למה זה חשוב? בניגוד ל-IDE רגיל, Squeak היא "עולם חי" שבו הקוד והאובייקטים נשמרים יחד בקובץ תמונת מצב.</p>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    ארכיטקטורת המכונה הווירטואלית ו-3 קובצי הליבה (<code class="code-tag">.image</code> לתמונת הזיכרון החיה, <code class="code-tag">.changes</code> לתיעוד שינויים ו-<code class="code-tag">.sources</code> לקוד המקור), ממשק 3 כפתורי העכבר, <code class="code-tag">System Browser</code>, <code class="code-tag">Workspace</code>, <code class="code-tag">Transcript</code>, ופיתוח משחק הלוח Quinto מתחילתו ועד סופו.
+                                </p>
+                            </div>
+
+                            <!-- Part 3 -->
+                            <div class="p-4 rounded-xl border border-fuchsia-200 bg-fuchsia-50/40 hover:bg-fuchsia-50 transition">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-black px-2 py-0.5 rounded bg-fuchsia-200 text-fuchsia-900">חטיבה ב' • פרק 3</span>
+                                    <span class="text-xs text-fuchsia-700 font-bold">תחביר וסדרי קדימויות</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-base mb-1">תחביר Smalltalk, סוגי הודעות וקדימויות</h3>
+                                <p class="text-xs text-fuchsia-900 font-semibold mb-1.5">למה זה חשוב? כל התחביר של Smalltalk נכנס על גלויה אחת — אבל סדר הקדימויות שלו מפיל סטודנטים בבחינה.</p>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    ליטרלים, מערכים סטטיים <code class="code-tag">#()</code> מול דינמיים <code class="code-tag">{}</code>, 6 הפסאודו-משתנים (<code class="code-tag">self, super, nil, true, false, thisContext</code>), 3 סוגי ההודעות (<code class="code-tag">Unary</code>, <code class="code-tag">Binary</code>, <code class="code-tag">Keyword</code>), חוק הקדימות משמאל לימין ללא קדימות לכפל, ושרשור הודעות לאותו עצם – Cascading (<code class="code-tag">;</code>).
+                                </p>
+                            </div>
+
+                            <!-- Part 4 -->
+                            <div class="p-4 rounded-xl border border-pink-200 bg-pink-50/40 hover:bg-pink-50 transition">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-black px-2 py-0.5 rounded bg-pink-200 text-pink-900">חטיבה ב' • פרק 4</span>
+                                    <span class="text-xs text-pink-700 font-bold">בלוקים ובדיקות</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-base mb-1">מתודות, בלוקים (BlockClosure) ו-SUnit</h3>
+                                <p class="text-xs text-pink-900 font-semibold mb-1.5">למה זה חשוב? בלי פקודות <code class="code-tag">if</code> ו-<code class="code-tag">while</code>, "בלוקים" הם המנוע שמאפשר לבנות תנאים ולולאות כשליחת הודעות.</p>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    תחביר מתודות, איסור השמה לפרמטרים, בלוקים כסגורים לקסיקליים (<code class="code-tag">[ :x | ... ]</code>), יציאה לא-מקומית (<code class="code-tag">^</code>) מתוך בלוק, מימוש תנאים ולולאות כהודעות פולימורפיות, וכתיבת בדיקות יחידה אוטומטיות ב-SUnit.
+                                </p>
+                            </div>
+
+                            <!-- Part 5 -->
+                            <div class="p-4 rounded-xl border border-purple-200 bg-purple-50/40 hover:bg-purple-50 transition">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-black px-2 py-0.5 rounded bg-purple-200 text-purple-900">חטיבה ב' • פרק 5</span>
+                                    <span class="text-xs text-purple-700 font-bold">מחלקות והורשה</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-base mb-1">המושג 'מחלקה', הורשה, Traits ו-Method Lookup</h3>
+                                <p class="text-xs text-purple-900 font-semibold mb-1.5">למה זה חשוב? כאן לומדים איך המערכת מוצאת איזו מתודה להריץ כששולחים הודעה — ואיפה ההבדל הקריטי בין <code class="code-tag">self</code> ל-<code class="code-tag">super</code>.</p>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    3 תפקידי המחלקה ו-5 מרכיביה, כמוסות מבוססת-עצם, משתני מופע מול משתני מחלקה, אלגוריתם ה-<code class="code-tag">Method Lookup</code> בעץ הירושה, <code class="code-tag">self</code> מול <code class="code-tag">super</code>, שיתוף התנהגות באמצעות <code class="code-tag">Traits</code>, ויירוט הודעות חסרות ב-<code class="code-tag">doesNotUnderstand:</code>.
+                                </p>
+                            </div>
+
+                            <!-- Part 6 -->
+                            <div class="p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50 transition">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-black px-2 py-0.5 rounded bg-indigo-200 text-indigo-900">חטיבה ג' • פרק 6</span>
+                                    <span class="text-xs text-indigo-700 font-bold">אוספים ומספרים</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-base mb-1">היררכיות הליבה, מספרים ומערכת האוספים</h3>
+                                <p class="text-xs text-indigo-900 font-semibold mb-1.5">למה זה חשוב? רוב שאלות כתיבת הקוד במבחן מבוססות על אוספים ואיטרטורים אלגנטיים במקום לולאות <code class="code-tag">for</code>.</p>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    המחלקה <code class="code-tag">Object</code>, היררכיית המספרים והמרה אוטומטית בין סוגי מספרים (<code class="code-tag">adaptToNumber:andSend:</code>), עץ ה-<code class="code-tag">Collections</code>, שמונת המאפיינים, <code class="code-tag">Set/Bag</code> מול <code class="code-tag">IdentitySet/IdentityBag</code>, ואיטרטורים עשירים (<code class="code-tag">do:, collect:, select:, reject:, inject:into:</code>).
+                                </p>
+                            </div>
+
+                            <!-- Part 7 -->
+                            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 transition">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-black px-2 py-0.5 rounded bg-emerald-200 text-emerald-900">חטיבה ג' • פרק 7</span>
+                                    <span class="text-xs text-emerald-700 font-bold">תכנון מבוזר</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-base mb-1">תכנון מונחה עצמים מבוזר – חידת 8 המלכות</h3>
+                                <p class="text-xs text-emerald-900 font-semibold mb-1.5">למה זה חשוב? דוגמת מופת לאיך פותרים בעיה אלגוריתמית קלאסית באמצעות עצמים שמתקשרים זה עם זה — בלי מנהל מרכזי.</p>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    פתרון מבוזר לחידת 8 המלכות ללא לולאות מקוננות, העברת אחריות ואלגוריתם נסיגה (Backtracking) בין מלכות שכנות, מודל ה-<code class="code-tag">QueenTerminator</code> (עצם קצה שסוגר את השרשרת ללא תנאי <code class="code-tag">nil</code>), הכללה ללוחות <span class="code-tag font-semibold text-emerald-900">N × N</span>, וניתוח 8 הסימטריות וגרפים.
+                                </p>
+                            </div>
+
+                            <!-- Part 8 -->
+                            <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/40 hover:bg-amber-50 transition">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-black px-2 py-0.5 rounded bg-amber-200 text-amber-900">חטיבה ד' • פרק 8</span>
+                                    <span class="text-xs text-amber-700 font-bold">ממשק גרפי חי</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-base mb-1">ארכיטקטורת ממשק גרפי מונחה עצמים – Morphic</h3>
+                                <p class="text-xs text-amber-900 font-semibold mb-1.5">למה זה חשוב? כל רכיב על המסך הוא עצם גרפי חי שאפשר לגעת בו, להזיז אותו ולתכנת את התנהגותו בזמן אמת.</p>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    עקרונות הישירות והחיות, ממשק ה-<code class="code-tag">Halo</code> (הילת כפתורי העריכה סביב כל רכיב), עץ ההכלה <code class="code-tag">submorphs</code> ו-<code class="code-tag">owner</code>, מערכת הצירים, שחזור טקסטואלי <code class="code-tag">initString</code>, טיפול באירועי עכבר ומקלדת, ואנימציה חיה באמצעות <code class="code-tag">Stepping</code> (<code class="code-tag">step</code> ו-<code class="code-tag">stepTime</code>).
+                                </p>
+                            </div>
+
+                            <!-- Part 9 (Highlight!) -->
+                            <div class="p-4 rounded-xl border-2 border-purple-400 bg-gradient-to-br from-purple-50 via-indigo-50/60 to-fuchsia-50 hover:bg-purple-50 transition md:col-span-2 shadow-sm">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-black px-2.5 py-0.5 rounded bg-purple-700 text-white shadow-xs">חטיבה ד' • פרק 9 (גולת הכותרת האקדמית!)</span>
+                                    <span class="text-xs text-purple-900 font-extrabold">25–30 נקודות בטוחות בבחינה</span>
+                                </div>
+                                <h3 class="font-black text-purple-950 text-lg mb-1">מודל מטה-המחלקות (Metaclass), 5 הרמות ורפלקציה</h3>
+                                <p class="text-xs text-purple-900 font-bold mb-1.5">למה זה חשוב? אם הכל הוא עצם — גם המחלקה עצמה היא עצם! אז מי המחלקה של המחלקה? כאן נפתרת החידה באופן אלגנטי וסגור.</p>
+                                <p class="text-sm text-slate-700 leading-relaxed">
+                                    סוד השלמות של מודל האובייקטים: מחלקה כעצם חי, אבולוציית 5 הרמות, 10 חוקי המודל האקסיומטיים, היררכיית ה-<code class="code-tag font-bold">Metaclass</code> המקבילה, מסלול השיגור ויצירת מופע חדש (<code class="code-tag font-bold text-purple-900">TranslucentColor new</code>), ורפלקציה מלאה באמצעות <code class="code-tag">Execution Contexts</code>.
+                                </p>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- Section 3: Mini-Glossary in Plain Hebrew -->
+                    <section class="glass-card p-6 sm:p-8 rounded-2xl">
+                        <h2 class="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-fuchsia-100 text-fuchsia-700 flex items-center justify-center text-sm font-black">3</span>
+                            מילון מושגי-יסוד (במילים פשוטות)
+                        </h2>
+                        <p class="text-xs text-slate-600 mb-4">
+                            היתקלות ראשונה במושגים חדשים יכולה להרגיש עמוסה. הנה תרגום מהיר ונגיש ל-6 מושגי מפתח שתפגשו לאורך הקורס:
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3.5 rounded-xl bg-white border border-purple-200/80">
+                                <div class="font-black text-purple-900 mb-1"><code class="code-tag">BlockClosure</code> (בלוק קוד)</div>
+                                <p class="text-slate-600 leading-relaxed">קטע קוד עטוף בסוגריים מרובעים <code class="code-tag">[ ... ]</code> שמתנהג כמו עצם לכל דבר — אפשר לשמור אותו במשתנה ולהריץ אותו בעזרת ההודעה <code class="code-tag">value</code>.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-indigo-200/80">
+                                <div class="font-black text-indigo-900 mb-1"><code class="code-tag">Method Lookup</code> (חיפוש מתודה)</div>
+                                <p class="text-slate-600 leading-relaxed">המסע שהמערכת עושה כששולחים הודעה לעצם: היא בודקת במחלקה שלו, ואם המתודה לא שם — מטפסת מעלה למחלקות-העל עד שמוצאת.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-fuchsia-200/80">
+                                <div class="font-black text-fuchsia-900 mb-1"><code class="code-tag">ADT</code> מול מחלקה</div>
+                                <p class="text-slate-600 leading-relaxed">טיפוס נתונים מופשט (ADT) מגדיר "מה אפשר לעשות" עם נתונים; מחלקה ב-OOP מוסיפה גם ירושה, פולימורפיזם ושימוש חוזר בקוד.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-purple-200/80">
+                                <div class="font-black text-purple-900 mb-1"><code class="code-tag">Image &amp; Changes</code></div>
+                                <p class="text-slate-600 leading-relaxed">קובץ ה-<code class="code-tag">.image</code> הוא צילום חי של כל הזיכרון והחלונות ב-Squeak; קובץ ה-<code class="code-tag">.changes</code> הוא יומן גיבוי של כל שורת קוד שכתבתם.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-indigo-200/80">
+                                <div class="font-black text-indigo-900 mb-1"><code class="code-tag">Traits</code></div>
+                                <p class="text-slate-600 leading-relaxed">"חבילות" של מתודות שאפשר להרכיב לתוך כמה מחלקות שונות בלי להסתבך עם ירושה מרובה.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-fuchsia-200/80">
+                                <div class="font-black text-fuchsia-900 mb-1"><code class="code-tag">Metaclass</code> (מטה-מחלקה)</div>
+                                <p class="text-slate-600 leading-relaxed">המחלקה שיוצרת מחלקה! בזכותה גם מחלקות כמו <code class="code-tag">Color</code> יכולות לקבל הודעות (כגון <code class="code-tag">Color new</code>).</p>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- =================================================================== -->
+            <!-- TAB 2: ABOUT SITE (קצת על האתר) -->
+            <!-- =================================================================== -->
+            <div class="tab-content" id="about-site">
+                
+                <!-- Hero Header -->
+                <header class="mb-10 pb-6 border-b border-purple-200">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-full font-bold text-xs mb-3 shadow-sm tracking-wide">
+                        <i class="fa-solid fa-laptop-code"></i>
+                        <span>מדריך השימוש בפורטל הלימודי</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight font-sans mb-3">
+                        2. קצת על האתר: מערכת למידה ותרגול אינטראקטיבית מקיפה
+                    </h1>
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl">
+                        האתר תוכנן מהיסוד כפלטפורמת למידה עצמאית ומדויקת, המשלבת כיסוי מלא של סילבוס 20906, סימולציות גרפיות ברורות, שאלות אמריקאיות עם משוב מיידי ו-3 מצבי לימוד שמתאימים את עצמם בדיוק לשלב שבו אתם נמצאים בסמסטר.
+                    </p>
+                </header>
+
+                <div class="space-y-10 text-slate-700 text-base leading-relaxed">
+                    
+                    <!-- 1. The Three Pillars -->
+                    <section class="glass-card p-6 sm:p-8 rounded-2xl">
+                        <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-black">1</span>
+                            שלושת עמודי התווך של האתר
+                        </h2>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                            
+                            <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-200 space-y-2">
+                                <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center font-black text-sm">
+                                    100%
+                                </div>
+                                <h3 class="font-black text-slate-900 text-sm">כיסוי הרמטי ומדויק של הסילבוס</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    התאמה מלאה לתוכנית הלימודים הרשמית של האו"פ (מדריך <code class="code-tag">20906-5044</code>, <em class="ltr-inline">Squeak by Example</em> ו-<em class="ltr-inline">Budd</em>). כל מודל פורמלי, כלל קדימות, היררכיה ומתודת Smalltalk מוסברים בצורה בהירה ומדורגת ללא קיצורי דרך.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-2">
+                                <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center font-black text-sm">
+                                    ⚡
+                                </div>
+                                <h3 class="font-black text-slate-900 text-sm">סימולציות ומעבדות גרפיות חיות</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    מעבדות ויזואליות אינטראקטיביות המאפשרות "לראות בעיניים" תהליכים מופשטים: סימולטור Method Lookup חי, עצי מטה-מחלקות אינטראקטיביים, פתרון חידת 8 המלכות ב-Backtracking, וסביבת Morphic.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-fuchsia-50/50 border border-fuchsia-200 space-y-2">
+                                <div class="w-8 h-8 rounded-lg bg-fuchsia-100 text-fuchsia-800 flex items-center justify-center font-black text-sm">
+                                    ❓
+                                </div>
+                                <h3 class="font-black text-slate-900 text-sm">שאלות אמריקאיות ותרגול מודרך</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    מאגר שאלות רב-ברירה עשיר בסרגל הצד של כל פרק, המאפשר בדיקה עצמית מיידית עם משוב אוטומטי ונימוק מפורט לכל מסיח ותשובה, להטמעת החומר וחידוד התובנות לקראת הבחינה.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Quick 3-Step Getting Started Strip -->
+                        <div class="mt-6 p-4 rounded-xl bg-gradient-to-l from-indigo-50/70 via-purple-50/50 to-white border border-purple-200">
+                            <div class="text-xs font-black text-purple-900 mb-2">🚀 מסלול התחלה מומלץ לסטודנט חדש (3 צעדים):</div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-700">
+                                <div class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-violet-600 text-white font-black flex items-center justify-center shrink-0 text-[11px]">1</span>
+                                    <span>פתחו את <strong>פרק 1 במצב מעמיק</strong> וקראו ברצף יחד עם הסימולציות כדי לבנות אינטואיציה.</span>
+                                </div>
+                                <div class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-indigo-600 text-white font-black flex items-center justify-center shrink-0 text-[11px]">2</span>
+                                    <span>לפני כל ממ"ן עברו ל<strong>מצב בסיסי</strong> ופתרו את השאלות האמריקאיות בסרגל הצד של הפרק.</span>
+                                </div>
+                                <div class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-fuchsia-600 text-white font-black flex items-center justify-center shrink-0 text-[11px]">3</span>
+                                    <span>בשבוע שלפני המבחן רעננו ב<strong>מצב מהיר</strong>, עברו על <code class="code-tag">summary.html</code> ותרגלו מועדים ב-<code class="code-tag">exams.html</code>.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 2. Three Study Modes + INTERACTIVE SIMULATION 2 -->
+                    <section class="glass-card p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-purple-50/40 via-white to-indigo-50/20">
+                        <div class="border-b border-purple-200/80 pb-3 mb-6">
+                            <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2.5 mb-1">
+                                <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-sm font-black">2</span>
+                                שלושת מצבי הלימוד באתר: התאמה לכל שלב במסע
+                            </h2>
+                            <p class="text-xs text-slate-600">
+                                בראש סרגל הניווט של כל פרק תמצאו בורר המאפשר מעבר מיידי ודינמי בין שלושת מצבי הלימוד. נסו אותו כאן בפעולה:
+                            </p>
+                        </div>
+
+                        <!-- INTERACTIVE SIMULATION 2 (Networking Style: #ffffff, 3 buttons, animated SVG mockup) -->
+                        <div class="sim-card p-5 sm:p-6 mb-6" id="sim-study-modes">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full mb-1">
+                                        <i class="fa-solid fa-sliders"></i>
+                                        <span>סימולציה חיה • בורר מצבים</span>
+                                    </span>
+                                    <h3 class="text-lg font-black text-slate-900">איך אותו נושא נראה בכל אחד מ-3 מצבי הלימוד?</h3>
+                                </div>
+                                <div class="flex flex-wrap gap-2" role="group" aria-label="בחירת מצב לימוד">
+                                    <button type="button" class="sim-btn sim-btn-active px-3.5 py-1.5 rounded-lg text-xs" data-mode-case="deep" onclick="runModeSim('deep')">📚 מעמיק</button>
+                                    <button type="button" class="sim-btn px-3.5 py-1.5 rounded-lg text-xs" data-mode-case="basic" onclick="runModeSim('basic')">📖 בסיסי</button>
+                                    <button type="button" class="sim-btn px-3.5 py-1.5 rounded-lg text-xs" data-mode-case="fast" onclick="runModeSim('fast')">⚡ מהיר</button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                                <!-- Animated SVG Layer Diagram (#ffffff) -->
+                                <div class="lg:col-span-5 sim-stage p-3">
+                                    <svg viewBox="0 0 320 195" class="w-full h-auto" role="img" aria-label="הדמיית שכבות תוכן לפי מצב לימוד">
+                                        <rect x="0" y="0" width="320" height="195" fill="#ffffff" rx="10"/>
+                                        <text x="160" y="20" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11.5" font-weight="800" fill="#4c1d95">שכבות התוכן הפעילות בעמוד הפרק</text>
+
+                                        <!-- Layer 1: Theory & Intuition -->
+                                        <g id="mode-layer-theory" class="svg-smooth" opacity="1">
+                                            <rect x="22" y="34" width="276" height="30" rx="8" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+                                            <text x="160" y="53" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11.5" font-weight="700" fill="#4c1d95">הסבר עומק, רקע תיאורטי וסימולציות</text>
+                                        </g>
+
+                                        <!-- Layer 2: Core Syntax & Rules -->
+                                        <g id="mode-layer-core" class="svg-smooth" opacity="1">
+                                            <rect x="22" y="72" width="276" height="30" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+                                            <text x="160" y="91" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11.5" font-weight="700" fill="#312e81">הגדרות ליבה, תחביר ודוגמאות ממ"ן</text>
+                                        </g>
+
+                                        <!-- Layer 3: Exam Traps & Summary -->
+                                        <g id="mode-layer-fast" class="svg-smooth" opacity="1">
+                                            <rect x="22" y="110" width="276" height="30" rx="8" fill="#fae8ff" stroke="#d946ef" stroke-width="1.5"/>
+                                            <text x="160" y="129" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11.5" font-weight="700" fill="#701a75">כללי ברזל, השוואות ומלכודות מבחן</text>
+                                        </g>
+
+                                        <!-- Depth Bar -->
+                                        <text x="298" y="162" text-anchor="end" font-family="Heebo, sans-serif" font-size="10.5" font-weight="700" fill="#475569">עומק וזמן קריאה:</text>
+                                        <rect x="22" y="170" width="276" height="12" rx="6" fill="#f1f5f9"/>
+                                        <rect id="mode-depth-bar" x="22" y="170" width="276" height="12" rx="6" fill="#7c3aed" class="svg-smooth"/>
+                                    </svg>
+                                </div>
+
+                                <!-- Live Preview Card for Sample Topic: ifTrue:ifFalse: -->
+                                <div class="lg:col-span-7 p-4 rounded-xl bg-purple-50/40 border border-purple-200 space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span id="mode-badge" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-purple-600 text-white">📚 תצוגה במצב מעמיק</span>
+                                        <span id="mode-time" class="text-[11px] font-bold text-purple-800">זמן מומלץ לפרק: 45–60 דק׳</span>
+                                    </div>
+                                    <div class="text-xs font-extrabold text-slate-900">דוגמה חיה: איך עובד תנאי (<code class="code-tag">ifTrue:ifFalse:</code>) ב-Smalltalk?</div>
+                                    <div id="mode-preview-body" class="text-xs text-slate-700 leading-relaxed bg-white p-3.5 rounded-lg border border-purple-100">
+                                        ב-Smalltalk אין פקודת <code class="code-tag">if</code> בשפה! במקום זאת, הביטוי <code class="code-tag">x &gt; 5</code> מחזיר אחד משני עצמים קבועים: <code class="code-tag">true</code> (מופע של המחלקה <code class="code-tag">True</code>) או <code class="code-tag">false</code> (מופע של <code class="code-tag">False</code>). אנחנו שולחים לעצם הבוליאני הודעה עם שני בלוקים: <code class="code-tag">(x &gt; 5) ifTrue: ['גדול'] ifFalse: ['קטן']</code>. המחלקה <code class="code-tag">True</code> פשוט מריצה את הבלוק הראשון (<code class="code-tag">trueBlock value</code>), והמחלקה <code class="code-tag">False</code> מריצה את השני — פולימורפיזם טהור ללא אף תנאי במעבד!
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            
+                            <!-- Deep Mode -->
+                            <div class="p-5 rounded-2xl bg-white border-2 border-purple-200 shadow-sm space-y-3 relative overflow-hidden">
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-100 text-purple-900 text-xs font-black">
+                                    <span>📚</span>
+                                    <span>מצב מעמיק (לימוד ראשוני)</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-base">הבנה תיאורטית והנדסית מלאה</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    הסבר מלא ומקיף של כל תתי-הסעיפים, דוגמאות אינטואיטיביות, מודלים מנטליים, רקע עיוני רחב, ניתוח קוד שורה-אחר-שורה וכל הסימולציות האינטראקטיביות.
+                                </p>
+                                <div class="pt-2 border-t border-slate-100 text-[11px] text-purple-800 font-semibold space-y-1">
+                                    <div>✓ מתאים לתחילת הסמסטר והבנה שורשית</div>
+                                    <div>✓ כולל את כל ענפי ההוכחות והדיאגרמות</div>
+                                </div>
+                            </div>
+
+                            <!-- Core Mode -->
+                            <div class="p-5 rounded-2xl bg-white border-2 border-indigo-200 shadow-sm space-y-3 relative overflow-hidden">
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900 text-xs font-black">
+                                    <span>📖</span>
+                                    <span>מצב בסיסי (חזרה ממוקדת)</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-base">הגדרות ליבה ותרגול ממ"נים</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    התמקדות בהגדרות הליבה, תחביר השפה המחייב, טבלאות קדימויות ותרשימי זרימה חיוניים. מנקה רעשי רקע ומספק את התמצית המעשית הדרושה לפתרון מטלות הקורס.
+                                </p>
+                                <div class="pt-2 border-t border-slate-100 text-[11px] text-indigo-800 font-semibold space-y-1">
+                                    <div>✓ אידיאלי לקראת כתיבת והגשת ממ"נים</div>
+                                    <div>✓ מיקוד בתחביר תקני וכללי Smalltalk</div>
+                                </div>
+                            </div>
+
+                            <!-- Fast Mode -->
+                            <div class="p-5 rounded-2xl bg-white border-2 border-fuchsia-200 shadow-sm space-y-3 relative overflow-hidden">
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-fuchsia-100 text-fuchsia-900 text-xs font-black">
+                                    <span>⚡</span>
+                                    <span>מצב מהיר (מרתון לקראת מבחן)</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-base">רענון בזק ומלכודות מפתח</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    הצגת נקודות מפתח בלבד, טבלאות השוואה מסכמות, כרטיסיות אזהרה מפני מלכודות נפוצות (Pitfalls), חוקי ברזל לבחינה ורשימות תיוג מהירות לשינון יעיל.
+                                </p>
+                                <div class="pt-2 border-t border-slate-100 text-[11px] text-fuchsia-800 font-semibold space-y-1">
+                                    <div>✓ מיועד לימים האחרונים שלפני המבחן</div>
+                                    <div>✓ מעבר "תכל'ס" על חוקי המפתח ומלכודות</div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- 3. Complementary Hubs + SVG Diagram 2 -->
+                    <section class="glass-card p-6 sm:p-8 rounded-2xl">
+                        <div class="border-b border-purple-200/80 pb-3 mb-6">
+                            <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2.5 mb-1">
+                                <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-sm font-black">3</span>
+                                מרכזי הלמידה המשלימים באתר
+                            </h2>
+                            <p class="text-xs text-slate-600">
+                                איך כל חלקי הפורטל עובדים יחד כדי להוביל אתכם מלימוד ראשוני ועד 100 בבחינה:
+                            </p>
+                        </div>
+
+                        <!-- SVG DIAGRAM 2: Portal Ecosystem Flow (#ffffff) -->
+                        <div class="diagram-frame mb-6">
+                            <svg viewBox="0 0 820 132" class="w-full h-auto" role="img" aria-label="תרשים אקולוגיית הלמידה של הפורטל">
+                                <defs>
+                                    <marker id="ecoArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#6366f1"/>
+                                    </marker>
+                                </defs>
+                                <rect x="0" y="0" width="820" height="132" fill="#ffffff" rx="10"/>
+
+                                <!-- Step 1 (Right) -->
+                                <rect x="620" y="20" width="182" height="92" rx="14" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.8"/>
+                                <text x="711" y="45" text-anchor="middle" font-family="Heebo, sans-serif" font-size="12.5" font-weight="800" fill="#4c1d95">1. לימוד ב-9 הפרקים</text>
+                                <text x="711" y="67" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" fill="#475569">מצב מעמיק + סימולציות</text>
+                                <text x="711" y="88" text-anchor="middle" font-family="Heebo, sans-serif" font-size="10.5" font-weight="700" fill="#7c3aed">הבנת יסודות ו-Pure OOP</text>
+
+                                <line x1="616" y1="66" x2="586" y2="66" stroke="#818cf8" stroke-width="2.2" marker-end="url(#ecoArrow)"/>
+
+                                <!-- Step 2 -->
+                                <rect x="424" y="20" width="158" height="92" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+                                <text x="503" y="45" text-anchor="middle" font-family="Heebo, sans-serif" font-size="12.5" font-weight="800" fill="#312e81">2. תרגול וממ"נים</text>
+                                <text x="503" y="67" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" fill="#475569">מצב בסיסי + אמריקאיות</text>
+                                <text x="503" y="88" text-anchor="middle" font-family="Heebo, sans-serif" font-size="10.5" font-weight="700" fill="#4f46e5">משוב מיידי + סייע AI</text>
+
+                                <line x1="420" y1="66" x2="390" y2="66" stroke="#818cf8" stroke-width="2.2" marker-end="url(#ecoArrow)"/>
+
+                                <!-- Step 3 -->
+                                <rect x="224" y="20" width="162" height="92" rx="14" fill="#fdf4ff" stroke="#d946ef" stroke-width="1.8"/>
+                                <text x="305" y="45" text-anchor="middle" font-family="Heebo, sans-serif" font-size="12.5" font-weight="800" fill="#701a75">3. מרתון חזרה</text>
+                                <text x="305" y="67" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" fill="#475569">מצב מהיר + summary.html</text>
+                                <text x="305" y="88" text-anchor="middle" font-family="Heebo, sans-serif" font-size="10.5" font-weight="700" fill="#c026d3">כל 9 הפרקים במחברת אחת</text>
+
+                                <line x1="220" y1="66" x2="190" y2="66" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#ecoArrow)"/>
+
+                                <!-- Step 4 (Left) -->
+                                <rect x="18" y="20" width="168" height="92" rx="14" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+                                <text x="102" y="45" text-anchor="middle" font-family="Heebo, sans-serif" font-size="12.5" font-weight="800" fill="#065f46">4. סימולציית בחינה</text>
+                                <text x="102" y="67" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" fill="#475569">מאגר exams.html</text>
+                                <text x="102" y="88" text-anchor="middle" font-family="Heebo, sans-serif" font-size="10.5" font-weight="800" fill="#059669">36 מועדים ופתרונות ל-100</text>
+                            </svg>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            
+                            <a href="index.html" class="p-4 rounded-xl bg-purple-50/40 border border-purple-200 hover:border-purple-400 hover:shadow-xs transition-all flex flex-col justify-between group">
+                                <div class="space-y-2">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-2xl group-hover:scale-110 transition-transform">🐭</span>
+                                        <div class="font-black text-slate-900 text-sm group-hover:text-purple-700 transition-colors">
+                                            פורטל הבית
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        מפת הדרכים האינטראקטיבית לפי סמל עכבר Squeak, ניווט ישיר לכל 9 הפרקים, מעקב התקדמות וכפתור Zen Manager.
+                                    </p>
+                                </div>
+                                <div class="text-[11px] font-bold text-purple-700 pt-3 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                                    <span>כניסה לאינדקס</span>
+                                    <span>←</span>
+                                </div>
+                            </a>
+
+                            <a href="summary.html" class="p-4 rounded-xl bg-indigo-50/40 border border-indigo-200 hover:border-indigo-400 hover:shadow-xs transition-all flex flex-col justify-between group">
+                                <div class="space-y-2">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-2xl group-hover:scale-110 transition-transform">📑</span>
+                                        <div class="font-black text-slate-900 text-sm group-hover:text-indigo-700 transition-colors">
+                                            מחברת הסיכום המלאה
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        סיכום הרמטי, מרוכז וכולל של כל 9 פרקי הקורס בפורמט מחברת מסודר עם טבלאות, קוד תקני ודגשים לבחינה.
+                                    </p>
+                                </div>
+                                <div class="text-[11px] font-bold text-indigo-700 pt-3 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                                    <span>מעבר לסיכום</span>
+                                    <span>←</span>
+                                </div>
+                            </a>
+
+                            <a href="exams.html" class="p-4 rounded-xl bg-fuchsia-50/40 border border-fuchsia-200 hover:border-fuchsia-400 hover:shadow-xs transition-all flex flex-col justify-between group">
+                                <div class="space-y-2">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-2xl group-hover:scale-110 transition-transform">⚔️</span>
+                                        <div class="font-black text-slate-900 text-sm group-hover:text-fuchsia-700 transition-colors">
+                                            מאגר הבחינות והפתרונות
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        עשרות מועדי בחינה מלאים (כולל מועדי 2026), פתרונות מלאים ומנומקים ל-100%, ומסנני נושאים ודרגות קושי.
+                                    </p>
+                                </div>
+                                <div class="text-[11px] font-bold text-fuchsia-700 pt-3 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                                    <span>למאגר המבחנים</span>
+                                    <span>←</span>
+                                </div>
+                            </a>
+
+                            <div class="p-4 rounded-xl bg-pink-50/40 border border-pink-200 hover:border-pink-400 hover:shadow-xs transition-all flex flex-col justify-between">
+                                <div class="space-y-2">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-2xl">🤖</span>
+                                        <div class="font-black text-slate-900 text-sm text-pink-900">
+                                            סייע AI ו-Zen Manager
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        <strong>סייע ה-AI הצף</strong> מאפשר לסמן כל קטע טקסט או קוד ולשאול שאלות ב-4 פרסונות הוראה; <strong>Zen Manager</strong> שולט בערכות נושא (יום/לילה/קריאה) ובנוחות התצוגה.
+                                    </p>
+                                </div>
+                                <div class="text-[11px] font-bold text-pink-700 pt-3">
+                                    <span>זמין בכל עמודי הקורס</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- =================================================================== -->
+            <!-- TAB 3: ABOUT EXAM (קצת על המבחן) -->
+            <!-- =================================================================== -->
+            <div class="tab-content" id="about-exam">
+                
+                <!-- Hero Header -->
+                <header class="mb-10 pb-6 border-b border-purple-200">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-full font-bold text-xs mb-3 shadow-sm tracking-wide">
+                        <i class="fa-solid fa-trophy"></i>
+                        <span>הכנה אסטרטגית לבחינת הגמר</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight font-sans mb-3">
+                        3. קצת על המבחן: מבנה, ארכיטקטורה ואסטרטגיית ה-100
+                    </h1>
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl">
+                        בחינת הגמר בקורס 20906 ידועה כבחינה הוגנת אך קפדנית ביותר. מי שמבין את מודל העצמים ואת חוקי התחביר מוציא ציון גבוה בביטחון, ומי שמסתמך על אינטואיציה מ-Java או C++ עלול ליפול במלכודות קלאסיות. כאן תתרגלו את המלכודות מראש.
+                    </p>
+                </header>
+
+                <div class="space-y-10 text-slate-700 text-base leading-relaxed">
+                    
+                    <!-- 1. Exam Structure & Scoring Architecture + SVG Diagram 3 -->
+                    <section class="glass-card p-6 sm:p-8 rounded-2xl">
+                        <div class="border-b border-purple-200/80 pb-3 mb-6">
+                            <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2.5 mb-1">
+                                <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-sm font-black">1</span>
+                                מבנה הבחינה וארכיטקטורת הניקוד (על פי בחינות הקורס)
+                            </h2>
+                            <p class="text-xs text-slate-600">
+                                הבחינה בודקת שליטה מעמיקה במודל התיאורטי של Smalltalk, יכולת כתיבת קוד תקני ומעקב הרצה מדויק:
+                            </p>
+                        </div>
+
+                        <!-- 3 Stat Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+                            <div class="p-3.5 rounded-xl bg-purple-50/60 border border-purple-200 text-center space-y-1">
+                                <div class="text-[10px] text-purple-800 font-extrabold uppercase tracking-wider">משך הבחינה</div>
+                                <div class="text-xl font-black text-slate-900">3 שעות</div>
+                                <div class="text-[10px] text-slate-500">180 דקות (כ-1.8 דק' בממוצע לכל נקודה)</div>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 text-center space-y-1">
+                                <div class="text-[10px] text-indigo-800 font-extrabold uppercase tracking-wider">סך הניקוד</div>
+                                <div class="text-xl font-black text-slate-900">100 נקודות</div>
+                                <div class="text-[10px] text-slate-500">שאלות חובה ללא בחירה רחבה</div>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-fuchsia-50/60 border border-fuchsia-200 text-center space-y-1">
+                                <div class="text-[10px] text-fuchsia-800 font-extrabold uppercase tracking-wider">אופי הבדיקה</div>
+                                <div class="text-xl font-black text-slate-900">דיוק תחבירי ופורמלי</div>
+                                <div class="text-[10px] text-slate-500">מעקב קוד מדויק ושרטוט היררכיות</div>
+                            </div>
+                        </div>
+
+                        <!-- SVG DIAGRAM 3: 180-Min & 100-Point Proportional Exam Bar (#ffffff) -->
+                        <div class="diagram-frame mb-6">
+                            <div class="text-xs font-extrabold text-purple-900 mb-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-clock text-violet-600"></i>
+                                <span>חלוקת זמן וניקוד מומלצת ב-180 דקות (מימין לשמאל)</span>
+                            </div>
+                            <svg viewBox="0 0 820 104" class="w-full h-auto" role="img" aria-label="ציר חלוקת הזמן והניקוד בבחינת 20906">
+                                <rect x="0" y="0" width="820" height="104" fill="#ffffff" rx="10"/>
+
+                                <!-- Segment 1 (Rightmost - Start): Metaclass 40 min -->
+                                <rect x="612" y="16" width="194" height="52" rx="10" fill="#7c3aed"/>
+                                <text x="709" y="38" text-anchor="middle" font-family="Heebo, sans-serif" font-size="12" font-weight="800" fill="#ffffff">1. מטה-מחלקות (פרק 9)</text>
+                                <text x="709" y="56" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" fill="#ede9fe">25–30 נק׳ • 40 דק׳</text>
+
+                                <!-- Segment 2: Writing Code 40 min -->
+                                <rect x="414" y="16" width="192" height="52" rx="10" fill="#4f46e5"/>
+                                <text x="510" y="38" text-anchor="middle" font-family="Heebo, sans-serif" font-size="12" font-weight="800" fill="#ffffff">2. כתיבת קוד ואוספים</text>
+                                <text x="510" y="56" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" fill="#e0e7ff">25–30 נק׳ • 40 דק׳</text>
+
+                                <!-- Segment 3: Code Tracing 35 min -->
+                                <rect x="234" y="16" width="174" height="52" rx="10" fill="#c026d3"/>
+                                <text x="321" y="38" text-anchor="middle" font-family="Heebo, sans-serif" font-size="12" font-weight="800" fill="#ffffff">3. מעקב וקדימויות</text>
+                                <text x="321" y="56" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" fill="#fae8ff">20–25 נק׳ • 35 דק׳</text>
+
+                                <!-- Segment 4: Theory + Morphic + Review 65 min -->
+                                <rect x="14" y="16" width="214" height="52" rx="10" fill="#059669"/>
+                                <text x="121" y="38" text-anchor="middle" font-family="Heebo, sans-serif" font-size="12" font-weight="800" fill="#ffffff">4. עיוני, Morphic + הגהה</text>
+                                <text x="121" y="56" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" fill="#d1fae5">15–20 נק׳ • 40 דק׳ + 25 דק׳ הגהה</text>
+
+                                <!-- Bottom axis markers -->
+                                <text x="802" y="88" text-anchor="end" font-family="Heebo, sans-serif" font-size="10.5" font-weight="700" fill="#64748b">דקה 0 (התחלה)</text>
+                                <text x="414" y="88" text-anchor="middle" font-family="Heebo, sans-serif" font-size="10.5" font-weight="700" fill="#64748b">דקה 80 (חצי דרך)</text>
+                                <text x="16" y="88" text-anchor="start" font-family="Heebo, sans-serif" font-size="10.5" font-weight="700" fill="#059669">דקה 180 (סיום עם 100)</text>
+                            </svg>
+                        </div>
+
+                        <!-- Exam Sections Table -->
+                        <div class="overflow-x-auto pt-2">
+                            <table class="w-full text-right border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-purple-100/70 text-purple-950 border-b border-purple-200">
+                                        <th class="p-3 font-black">סוג השאלה בבחינה</th>
+                                        <th class="p-3 font-black">תיאור ואופי המטלה הנדרשת</th>
+                                        <th class="p-3 font-black">משקל ממוצע</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-purple-100 text-slate-700">
+                                    <tr class="hover:bg-purple-50/30">
+                                        <td class="p-3 font-bold text-purple-950">שאלת עוגן מטה-מחלקות ו-5 הרמות (פרק 9)</td>
+                                        <td class="p-3">שרטוט היררכיית מטה-מחלקות מקבילה, קשרי "מופע של" מול "ירושה", מעקב שיגור הודעות למחלקות (Class Methods) מול מופעים (Instance Methods), ניתוח מסלול <code class="code-tag font-bold">Color new</code> ויישום 10 חוקי המודל.</td>
+                                        <td class="p-3 font-black text-purple-800">25–30 נק'</td>
+                                    </tr>
+                                    <tr class="hover:bg-purple-50/30">
+                                        <td class="p-3 font-bold text-slate-900">מימוש וכתיבת קוד Smalltalk מאפס (פרקים 4, 6, 7)</td>
+                                        <td class="p-3">הרחבת מחלקות האוספים (<code class="code-tag">SequenceableCollection</code>, <code class="code-tag">Dictionary</code>), כתיבת מתודות רקורסיביות או מבוססות איטרטורים (<code class="code-tag">do:, collect:, select:, inject:into:</code>), ומימוש אלגוריתמים מונחי עצמים.</td>
+                                        <td class="p-3 font-black text-purple-800">25–30 נק'</td>
+                                    </tr>
+                                    <tr class="hover:bg-purple-50/30">
+                                        <td class="p-3 font-bold text-slate-900">מעקב הרצה, קדימויות הודעות ו-Method Lookup (פרקים 3, 5)</td>
+                                        <td class="p-3">חיזוי פלט של ביטויים מורכבים עם הודעות אונריות, בינריות ומילות מפתח, Cascades (<code class="code-tag">;</code>) ו-<code class="code-tag">yourself</code>, זיהוי נקודת התחלה של חיפוש מתודות (<code class="code-tag">self</code> מול <code class="code-tag">super</code>) וזיהוי שגיאות DNU.</td>
+                                        <td class="p-3 font-black text-purple-800">20–25 נק'</td>
+                                    </tr>
+                                    <tr class="hover:bg-purple-50/30">
+                                        <td class="p-3 font-bold text-slate-900">הבנה עיונית, ממשק Morphic ובדיקות SUnit (פרקים 1, 2, 8)</td>
+                                        <td class="p-3">שאלות קצרות על מהות ה-OOP הטהור, ADT מול מחלקה, זהות (<code class="code-tag">==</code>) מול שוויון (<code class="code-tag">=</code>) וחוזה ה-<code class="code-tag">hash</code>, שלוש רמות העתקה, עץ ה-Morphs, וכתיבת בדיקות יחידה ב-SUnit.</td>
+                                        <td class="p-3 font-black text-purple-800">15–20 נק'</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- 2. The 7 Exam Archetypes -->
+                    <section class="glass-card p-6 sm:p-8 rounded-2xl">
+                        <div class="border-b border-purple-200/80 pb-3 mb-6">
+                            <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2.5 mb-1">
+                                <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-sm font-black">2</span>
+                                שבעת ארכיטיפי השאלות בבחינות 20906
+                            </h2>
+                            <p class="text-xs text-slate-600">
+                                ניתוח 36 מועדי בחינה מראה כי כל שאלות הבחינה מתחלקות ל-7 ארכיטיפים ברורים:
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            
+                            <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs space-y-1.5">
+                                <div class="font-black text-xs text-purple-900 flex items-center gap-1.5">
+                                    <span class="w-5 h-5 rounded bg-purple-100 flex items-center justify-center text-purple-700 text-xs">1</span>
+                                    <span>כתיבת ומימוש קוד מאפס</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    כתיבת מתודות חדשות על מחלקות קיימות. הדגש הוא על קוד קריא ותמציתי תוך שימוש באיטרטורים של אוספים (<code class="code-tag">select:, collect:, inject:into:</code>) והימנעות מוחלטת מלולאות חיצוניות מלאכותיות.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs space-y-1.5">
+                                <div class="font-black text-xs text-purple-900 flex items-center gap-1.5">
+                                    <span class="w-5 h-5 rounded bg-purple-100 flex items-center justify-center text-purple-700 text-xs">2</span>
+                                    <span>השלמת ותיקון קוד</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    הצגת קוד חלקי עם קטעים חסרים (<code class="code-tag">...</code>) או קוד עם באג עדין. נדרש להשלים את התנאים הנכונים, להחזיר ערך נכון עם <code class="code-tag">^</code>, או לתקן שרשור הודעות.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs space-y-1.5">
+                                <div class="font-black text-xs text-purple-900 flex items-center gap-1.5">
+                                    <span class="w-5 h-5 rounded bg-purple-100 flex items-center justify-center text-purple-700 text-xs">3</span>
+                                    <span>מעקב הרצה וחיזוי פלט (Code Tracing)</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    ניתן קטע קוד ב-Smalltalk ונדרש לציין מהו ערך ההחזרה של הביטוי או מה מודפס ל-<code class="code-tag">Transcript</code>. דורש דיוק מלא בסדר הקדימויות: <strong>אונרי ← בינרי ← מילות מפתח</strong>, משמאל לימין.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs space-y-1.5">
+                                <div class="font-black text-xs text-purple-900 flex items-center gap-1.5">
+                                    <span class="w-5 h-5 rounded bg-purple-100 flex items-center justify-center text-purple-700 text-xs">4</span>
+                                    <span>חידות מטה-מחלקות ומודל 5 הרמות</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    שאלת החובה המרכזית: שרטוט דיאגרמת מחלקות ומטה-מחלקות, ניתוח קשרי <code class="code-tag">class</code> (מופע של) ו-<code class="code-tag">superclass</code> (ירושה), וביצוע Lookup למתודות מחלקה.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs space-y-1.5">
+                                <div class="font-black text-xs text-purple-900 flex items-center gap-1.5">
+                                    <span class="w-5 h-5 rounded bg-purple-100 flex items-center justify-center text-purple-700 text-xs">5</span>
+                                    <span>יירוט הודעות (DNU) ורפלקציה</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    דריסת המתודה <code class="code-tag">doesNotUnderstand: aMessage</code> (שמופעלת אוטומטית כשהודעה לא נמצאה בעץ הירושה) ליצירת Proxy שקוף, שימוש ב-<code class="code-tag">perform:withArguments:</code> ושליפת פרטי ההודעה.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs space-y-1.5">
+                                <div class="font-black text-xs text-purple-900 flex items-center gap-1.5">
+                                    <span class="w-5 h-5 rounded bg-purple-100 flex items-center justify-center text-purple-700 text-xs">6</span>
+                                    <span>ממשק Morphic וסימולציות גרפיות</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    מימוש מחלקת Morph מותאמת אישית, דריסת <code class="code-tag">drawOn: aCanvas</code>, טיפול באירועי עכבר (<code class="code-tag">handlesMouseDown:, mouseDown:</code>) ואנימציה עם <code class="code-tag">step</code> ו-<code class="code-tag">stepTime</code>.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs space-y-1.5 md:col-span-2">
+                                <div class="font-black text-xs text-purple-900 flex items-center gap-1.5">
+                                    <span class="w-5 h-5 rounded bg-purple-100 flex items-center justify-center text-purple-700 text-xs">7</span>
+                                    <span>הבנה עיונית, ADT מול מחלקה וכלי Squeak</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    שאלות מושגיות: ההבדל המהותי בין ADT (הדגש על פעולות) למחלקה (הדגש על ייצוג נתונים ופולימורפיזם), חוזה ה-<code class="code-tag">hash</code> בעת דריסת <code class="code-tag">=</code>, שלוש רמות העתקה (<code class="code-tag">shallowCopy, copyTwoLevel, deepCopy</code>), וסביבת Squeak.
+                                </p>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- 3. Top 5 Exam Traps + INTERACTIVE SIMULATION 3 -->
+                    <section class="glass-card p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-rose-50/40 via-white to-purple-50/30">
+                        <div class="border-b border-rose-200/80 pb-3 mb-6">
+                            <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2.5 mb-1">
+                                <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-sm font-black">3</span>
+                                5 מלכודות המבחן הנפוצות ביותר (חובה לדעת!)
+                            </h2>
+                            <p class="text-xs text-slate-600">
+                                המלכודות הקלאסיות שמפילות סטודנטים מדי סמסטר. התחילו בסימולציית הקדימויות כדי לראות במו עיניכם איך המלכודת #1 עובדת:
+                            </p>
+                        </div>
+
+                        <!-- INTERACTIVE SIMULATION 3 (Networking Style: #ffffff, 4 buttons, animated SVG) -->
+                        <div class="sim-card p-5 sm:p-6 mb-6" id="sim-precedence">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full mb-1">
+                                        <i class="fa-solid fa-bolt"></i>
+                                        <span>סימולציה חיה • מלכודת קדימויות</span>
+                                    </span>
+                                    <h3 class="text-lg font-black text-slate-900">מרוץ קדימויות: איך מחושב <code class="code-tag text-purple-700">3 + 4 * 5</code>?</h3>
+                                </div>
+                                <div class="flex flex-wrap gap-2" role="group" aria-label="בחירת אופן חישוב">
+                                    <button type="button" class="sim-btn sim-btn-active px-3 py-1.5 rounded-lg text-xs" data-prec-case="st" onclick="runPrecSim('st')">הרץ Smalltalk</button>
+                                    <button type="button" class="sim-btn px-3 py-1.5 rounded-lg text-xs" data-prec-case="math" onclick="runPrecSim('math')">השווה למתמטיקה</button>
+                                    <button type="button" class="sim-btn px-3 py-1.5 rounded-lg text-xs" data-prec-case="paren" onclick="runPrecSim('paren')">הוסף סוגריים</button>
+                                    <button type="button" class="sim-btn px-3 py-1.5 rounded-lg text-xs" data-prec-case="reset" onclick="runPrecSim('reset')">איפוס</button>
+                                </div>
+                            </div>
+
+                            <div class="sim-stage p-3 sm:p-4">
+                                <svg id="svg-prec-sim" dir="ltr" viewBox="0 0 760 186" class="w-full h-auto" role="img" aria-label="אנימציית סדר חישוב קדימויות ב-Smalltalk">
+                                    <rect x="0" y="0" width="760" height="186" fill="#ffffff" rx="10"/>
+
+                                    <!-- Expression Tokens (Left-to-Right math layout) -->
+                                    <text id="prec-expr-title" x="380" y="24" text-anchor="middle" font-family="Heebo, sans-serif" font-size="12" font-weight="800" fill="#5b21b6">מצב Smalltalk: כל ההודעות הבינריות שוות בקדימותן — חישוב משמאל לימין</text>
+
+                                    <!-- Token Boxes -->
+                                    <g id="prec-tokens">
+                                        <rect id="tok-box-1" x="150" y="54" width="66" height="44" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2" class="svg-smooth"/>
+                                        <text x="183" y="83" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="22" font-weight="800" fill="#1e1b4b">3</text>
+
+                                        <text x="242" y="83" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="22" font-weight="800" fill="#7c3aed">+</text>
+
+                                        <rect id="tok-box-2" x="268" y="54" width="66" height="44" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2" class="svg-smooth"/>
+                                        <text x="301" y="83" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="22" font-weight="800" fill="#1e1b4b">4</text>
+
+                                        <text x="360" y="83" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="22" font-weight="800" fill="#d946ef">*</text>
+
+                                        <rect id="tok-box-3" x="386" y="54" width="66" height="44" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="2" class="svg-smooth"/>
+                                        <text x="419" y="83" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="22" font-weight="800" fill="#1e1b4b">5</text>
+
+                                        <!-- Optional Parentheses (visible only in paren mode) -->
+                                        <text id="prec-paren-l" x="256" y="85" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="28" font-weight="800" fill="#059669" opacity="0" class="svg-smooth">(</text>
+                                        <text id="prec-paren-r" x="464" y="85" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="28" font-weight="800" fill="#059669" opacity="0" class="svg-smooth">)</text>
+                                    </g>
+
+                                    <!-- Step 1 Evaluation Arc -->
+                                    <path id="prec-arc-1" d="M 183 52 Q 242 26 301 52" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" class="svg-smooth"/>
+                                    <rect id="prec-step1-pill" x="198" y="110" width="90" height="28" rx="14" fill="#7c3aed" class="svg-smooth"/>
+                                    <text id="prec-step1-text" x="243" y="129" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="#ffffff" direction="ltr">3 + 4 = 7</text>
+
+                                    <!-- Arrow to Result -->
+                                    <line x1="486" y1="76" x2="546" y2="76" stroke="#7c3aed" stroke-width="2.5" class="svg-dash-flow"/>
+
+                                    <!-- Final Result Box -->
+                                    <rect id="prec-res-box" x="554" y="42" width="166" height="68" rx="16" fill="#faf5ff" stroke="#7c3aed" stroke-width="2.5" class="svg-smooth"/>
+                                    <text x="637" y="64" text-anchor="middle" font-family="Heebo, sans-serif" font-size="11" font-weight="800" fill="#6d28d9">תוצאה סופית</text>
+                                    <text id="prec-res-val" x="637" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="28" font-weight="900" fill="#4c1d95">35</text>
+
+                                    <!-- Step 2 Summary Line -->
+                                    <text id="prec-step2-text" x="380" y="166" text-anchor="middle" font-family="Heebo, sans-serif" font-size="12" font-weight="700" fill="#334155">שלב 1: (3 + 4) ← 7  |  שלב 2: (7 * 5) ← 35</text>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 shadow-xs space-y-1.5">
+                                <div class="font-black text-xs text-rose-800 flex items-center gap-1.5">
+                                    <span>⚠️</span>
+                                    <span>מלכודת 1: היעדר קדימות אריתמטית רגילה</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    ב-Smalltalk אין קדימות לכפל על פני חיבור! כל ההודעות הבינריות הן בעלות אותה קדימות ורצות <strong>משמאל לימין</strong>. הביטוי <code class="code-tag text-rose-700 font-bold">3 + 4 * 5</code> מחשב קודם <code class="code-tag">3 + 4 = 7</code> ואז <code class="code-tag">7 * 5 = 35</code> (ולא 23!). אם רוצים קדימות, חובה להשתמש בסוגריים עגולים: <code class="code-tag text-emerald-700 font-bold">3 + (4 * 5)</code>.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 shadow-xs space-y-1.5">
+                                <div class="font-black text-xs text-rose-800 flex items-center gap-1.5">
+                                    <span>⚠️</span>
+                                    <span>מלכודת 2: ערך ההחזרה כברירת מחדל</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    אם מתודה מסתיימת ללא סימן החזרה (<code class="code-tag text-purple-700">^</code>), היא מחזירה כברירת מחדל את <code class="code-tag font-bold text-purple-800">self</code> (את העצם המקבל), ולא את תוצאת הביטוי האחרון! לעומת זאת, בבלוק (<code class="code-tag">[ 2 + 3 ]</code>), ערך הביטוי האחרון (<code class="code-tag">5</code>) הוא ערך ההחזרה של הבלוק.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 shadow-xs space-y-1.5">
+                                <div class="font-black text-xs text-rose-800 flex items-center gap-1.5">
+                                    <span>⚠️</span>
+                                    <span>מלכודת 3: self לעומת super</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    <code class="code-tag font-bold">super</code> אינו אובייקט נפרד! הוא מצביע בדיוק לאותו עצם כמו <code class="code-tag font-bold">self</code>. ההבדל היחיד: <code class="code-tag">super foo</code> מורה למכונה הווירטואלית להתחיל את ה-Method Lookup במחלקת-העל של המחלקה שבה כתוב הקוד, במקום במחלקת המקבל בפועל.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 shadow-xs space-y-1.5">
+                                <div class="font-black text-xs text-rose-800 flex items-center gap-1.5">
+                                    <span>⚠️</span>
+                                    <span>מלכודת 4: חוזה השוויון והגיבוב (= ו-hash)</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    אם דרסתם את <code class="code-tag font-bold">=</code> כדי להגדיר שוויון ערכי (למשל <code class="code-tag">p1 = p2</code>), <strong>חובה מוחלטת לדרוס גם את מתודת <code class="code-tag">hash</code>!</strong> שני עצמים ששווים לפי <code class="code-tag">=</code> חייבים להחזיר בדיוק אותו <code class="code-tag">hash</code>, אחרת הם "ייעלמו" בתוך <code class="code-tag">Set</code> ו-<code class="code-tag">Dictionary</code>.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border border-rose-200 shadow-xs space-y-2 md:col-span-2">
+                                <div class="font-black text-xs text-rose-800 flex items-center gap-1.5">
+                                    <span>⚠️</span>
+                                    <span>מלכודת 5: המטה-מחלקה של Metaclass (חוקי הליבה 5 ו-6)</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    המחלקות של כל המטה-מחלקות (<code class="code-tag">Dog class class</code>, <code class="code-tag">Object class class</code>) הן כולן אותו עצם יחיד: המחלקה <code class="code-tag font-bold text-purple-900">Metaclass</code>. והמחלקה של <code class="code-tag">Metaclass</code> עצמה היא המטה-מחלקה שלה: <code class="code-tag font-bold text-purple-900">Metaclass class</code>, שהיא עצמה מופע של <code class="code-tag font-bold text-purple-900">Metaclass</code>! זהו המעגל הסוגר את מודל 5 הרמות:
+                                </p>
+                                <!-- Compact Inline SVG of the Metaclass Closing Loop (#ffffff) -->
+                                <div class="bg-white border border-purple-100 rounded-lg p-2 mt-1">
+                                    <svg viewBox="0 0 700 66" class="w-full h-auto" role="img" aria-label="מעגל הסגירה של מודל 5 הרמות ב-Metaclass">
+                                        <defs>
+                                            <marker id="metaArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+                                            </marker>
+                                        </defs>
+                                        <rect x="0" y="0" width="700" height="66" fill="#ffffff"/>
+                                        <rect x="14" y="16" width="96" height="34" rx="8" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+                                        <text x="62" y="37" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#1e1b4b">myDog</text>
+                                        <line x1="112" y1="33" x2="146" y2="33" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#metaArr)"/>
+
+                                        <rect x="150" y="16" width="90" height="34" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.5"/>
+                                        <text x="195" y="37" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#3b0764">Dog</text>
+                                        <line x1="242" y1="33" x2="276" y2="33" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#metaArr)"/>
+
+                                        <rect x="280" y="16" width="112" height="34" rx="8" fill="#e0e7ff" stroke="#818cf8" stroke-width="1.5"/>
+                                        <text x="336" y="37" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#312e81">Dog class</text>
+                                        <line x1="394" y1="33" x2="428" y2="33" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#metaArr)"/>
+
+                                        <rect x="432" y="16" width="106" height="34" rx="8" fill="#7c3aed"/>
+                                        <text x="485" y="37" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#ffffff">Metaclass</text>
+
+                                        <!-- Bidirectional Loop -->
+                                        <path d="M 540 24 Q 564 12 586 24" fill="none" stroke="#c026d3" stroke-width="2" marker-end="url(#metaArr)"/>
+                                        <path d="M 586 42 Q 564 54 540 42" fill="none" stroke="#c026d3" stroke-width="2" marker-end="url(#metaArr)"/>
+
+                                        <rect x="590" y="16" width="102" height="34" rx="8" fill="#fdf4ff" stroke="#d946ef" stroke-width="2"/>
+                                        <text x="641" y="37" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="#86198f">Metaclass class</text>
+                                    </svg>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Mini Exam Glossary -->
+                        <div class="mt-5 p-4 rounded-xl bg-white border border-purple-200/80">
+                            <div class="text-xs font-black text-purple-900 mb-2">📌 מושגי בחינה שחשוב להכיר מראש (במילים פשוטות):</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-600">
+                                <div><strong class="text-slate-900"><code class="code-tag">Cascade (;)</code> ו-<code class="code-tag">yourself</code>:</strong> שליחת כמה הודעות ברצף לאותו עצם (למשל <code class="code-tag">col add: 1; add: 2; yourself</code>). ההודעה <code class="code-tag">yourself</code> דואגת שהתוצאה תהיה האוסף עצמו ולא האיבר האחרון.</div>
+                                <div><strong class="text-slate-900"><code class="code-tag">DNU</code> (הודעה לא מוכרת):</strong> כשהמערכת לא מוצאת מתודה בעץ הירושה, היא לא קורסת מיד אלא שולחת לעצם <code class="code-tag">doesNotUnderstand:</code> שאפשר ליירט.</div>
+                                <div><strong class="text-slate-900"><code class="code-tag">hash</code> ו-<code class="code-tag">=</code>:</strong> <code class="code-tag">hash</code> הוא "מספר המגירה" של העצם בטבלת גיבוב (<code class="code-tag">Set</code>/<code class="code-tag">Dictionary</code>). אם שני עצמים שווים (<code class="code-tag">=</code>), חובה שייפלו לאותה מגירה!</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 4. Golden Exam Strategy for 100 -->
+                    <section class="glass-card p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-purple-50/40 via-white to-indigo-50/20 space-y-4">
+                        <div class="border-b border-purple-200/80 pb-3">
+                            <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2.5 mb-1">
+                                <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-sm font-black">4</span>
+                                אסטרטגיית הזהב להוצאת 100 בבחינה
+                            </h2>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            
+                            <div class="p-3.5 rounded-xl bg-white border border-purple-200 shadow-xs space-y-1">
+                                <div class="font-black text-xs text-purple-900 flex items-center gap-1.5">
+                                    <span>🏰</span>
+                                    <span>התחילו בשאלת המטה-מחלקות (פרק 9)</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    שאלת המטה-מחלקות מעניקה 25–30 נקודות מלאות והיא צפויה לחלוטין. פתרו אותה ראשונה כשהראש רענן: שרטטו את העץ המקביל, עקבו אחר השיגור, והבטיחו 30 נקודות בכיס ב-40 הדקות הראשונות.
+                                </p>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-white border border-purple-200 shadow-xs space-y-1">
+                                <div class="font-black text-xs text-purple-900 flex items-center gap-1.5">
+                                    <span>📐</span>
+                                    <span>רישום שלבי מעקב וקדימויות עם עיפרון</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    בשאלות מעקב קוד (Code Tracing), אל תחשבו בעל פה! רשמו בצד את פירוק הביטוי שלב-אחר-שלב: קודם סמנו את כל ההודעות האונריות, אז את הבינריות משמאל לימין, ולבסוף את מילות המפתח.
+                                </p>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-white border border-purple-200 shadow-xs space-y-1">
+                                <div class="font-black text-xs text-purple-900 flex items-center gap-1.5">
+                                    <span>💻</span>
+                                    <span>תחביר Smalltalk תקני לחלוטין</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    הקפידו על סימן השמה תקני (<code class="code-tag">:=</code>), נקודה להפרדת משפטים (<code class="code-tag">.</code>), נקודה-פסיק לשרשור קסקייד (<code class="code-tag">;</code>), חץ להחזרה (<code class="code-tag">^</code>), ואל תבצעו השמה לפרמטרים של מתודה!
+                                </p>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-white border border-purple-200 shadow-xs space-y-1">
+                                <div class="font-black text-xs text-purple-900 flex items-center gap-1.5">
+                                    <span>⏱️</span>
+                                    <span>ניהול זמנים קפדני (1.8 דק' לנקודה)</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    הקצו כ-40 דקות לשאלת המטה-מחלקות, כ-40 דקות לשאלת מימוש הקוד, כ-35 דקות לשאלות מעקב וקדימויות, והשאירו לפחות 25 דקות מלאות לסריקה, השלמות והגהה קפדנית.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="pt-3 text-center">
+                            <a href="exams.html" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-700 hover:from-violet-700 hover:to-purple-800 text-white font-extrabold text-xs shadow-md transition-all hover:scale-105">
+                                <span>מעבר למאגר הבחינות והפתרונות המלא (כולל מועדי 2026)</span>
+                                <span>⚔️</span>
+                            </a>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Interactive Tabs, Sidebar & Simulations Script -->
+    <script>
+        function showTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            
+            // Deactivate all nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active-nav'));
+
+            // Show selected tab
+            const target = document.getElementById(tabId);
+            if (target) {
+                target.classList.add('active');
+                // Scroll main area to top
+                document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // Highlight corresponding button
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('active-nav');
+            }
+        }
+
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        // Keyboard navigation (1, 2, 3 to switch tabs)
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if (e.key === '1') showTab('about-course');
+            if (e.key === '2') showTab('about-site');
+            if (e.key === '3') showTab('about-exam');
+        });
+
+        // ============================================================
+        // SIMULATION 1: Pure OOP Live Message Passing (Tab 1)
+        // ============================================================
+        const OOP_CASES = {
+            add: {
+                code: '3 + 4',
+                kind: 'הודעה בינרית',
+                msg: '+ 4',
+                recvVal: '3',
+                recvClass: 'SmallInteger',
+                methodNote: 'מפעיל את המתודה +',
+                resVal: '7',
+                resClass: 'SmallInteger',
+                stExplain: 'המספר 3 הוא עצם חי. אנחנו שולחים לו את ההודעה <code class="code-tag">+</code> עם הארגומנט <code class="code-tag">4</code>, והוא מחזיר עצם חדש: <code class="code-tag">7</code>.',
+                hybExplain: 'המספר 3 הוא טיפוס פרימיטיבי (<code class="code-tag">int</code>), והסימן <code class="code-tag">+</code> הוא פקודת מעבד מובנית של הקומפיילר — לא שליחת הודעה לעצם.'
+            },
+            cond: {
+                code: "true ifTrue: ['OK']",
+                kind: 'הודעת מילת מפתח',
+                msg: 'ifTrue:',
+                recvVal: 'true',
+                recvClass: 'True',
+                methodNote: 'מריץ את הבלוק [\'OK\']',
+                resVal: "'OK'",
+                resClass: 'ByteString',
+                stExplain: 'אין פקודת <code class="code-tag">if</code> בשפה! שולחים לעצם <code class="code-tag">true</code> הודעה עם בלוק קוד, והוא מפעיל אותו בפולימורפיזם.',
+                hybExplain: 'המילה <code class="code-tag">if</code> היא מילת מפתח שמורה של השפה שמתורגמת לפקודת קפיצה (branch) בקומפיילר.'
+            },
+            str: {
+                code: "'Hi' reversed",
+                kind: 'הודעה אונרית',
+                msg: 'reversed',
+                recvVal: "'Hi'",
+                recvClass: 'ByteString',
+                methodNote: 'מפעיל את המתודה reversed',
+                resVal: "'iH'",
+                resClass: 'ByteString',
+                stExplain: 'המחרוזת <code class="code-tag">\'Hi\'</code> מקבלת הודעה אונרית (ללא ארגומנטים) ומחזירה מחרוזת הפוכה חדשה.',
+                hybExplain: 'בשפות היברידיות מחרוזות הן לעיתים מחלקה ולעיתים מערך תווים (<code class="code-tag">char[]</code>) הדורש פונקציית עזר חיצונית.'
+            },
+            cls: {
+                code: 'Color new',
+                kind: 'הודעה למחלקה!',
+                msg: 'new',
+                recvVal: 'Color',
+                recvClass: 'Color class',
+                methodNote: 'חיפוש ב-Behavior>>new',
+                resVal: 'aColor',
+                resClass: 'Color',
+                stExplain: 'גם המחלקה <code class="code-tag">Color</code> היא עצם חי! ההודעה <code class="code-tag">new</code> נשלחת אליה ומחופשת במטה-מחלקה שלה (פרק 9).',
+                hybExplain: 'המילה <code class="code-tag">new</code> היא אופרטור שמור של הקומפיילר להקצאת זיכרון — לא הודעה שאפשר לדרוס כמו מתודה רגילה.'
+            }
+        };
+
+        function runOopSim(caseKey) {
+            const data = OOP_CASES[caseKey] || OOP_CASES.add;
+            document.querySelectorAll('[data-oop-case]').forEach(btn => {
+                btn.classList.toggle('sim-btn-active', btn.getAttribute('data-oop-case') === caseKey);
+            });
+
+            const packet = document.getElementById('oop-packet');
+            if (packet) {
+                packet.setAttribute('transform', 'translate(192, 48)');
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        packet.setAttribute('transform', 'translate(220, 48)');
+                    }, 30);
+                });
+            }
+
+            document.getElementById('oop-code-text').textContent = data.code;
+            document.getElementById('oop-kind-text').textContent = data.kind;
+            document.getElementById('oop-msg-label').textContent = data.msg;
+            document.getElementById('oop-recv-val').textContent = data.recvVal;
+            document.getElementById('oop-recv-class').textContent = data.recvClass;
+            document.getElementById('oop-method-note').textContent = data.methodNote;
+            document.getElementById('oop-res-val').textContent = data.resVal;
+            document.getElementById('oop-res-class').textContent = data.resClass;
+            document.getElementById('oop-st-explain').innerHTML = data.stExplain;
+            document.getElementById('oop-hyb-explain').innerHTML = data.hybExplain;
+        }
+
+        // ============================================================
+        // SIMULATION 2: 3 Study Modes Live Preview (Tab 2)
+        // ============================================================
+        const MODE_CASES = {
+            deep: {
+                badge: '📚 תצוגה במצב מעמיק',
+                badgeClass: 'text-xs font-black px-2.5 py-0.5 rounded-full bg-purple-600 text-white',
+                time: 'זמן מומלץ לפרק: 45–60 דק׳',
+                barW: 276,
+                barColor: '#7c3aed',
+                opTheory: '1',
+                opCore: '1',
+                opFast: '1',
+                html: 'ב-Smalltalk אין פקודת <code class="code-tag">if</code> בשפה! במקום זאת, הביטוי <code class="code-tag">x &gt; 5</code> מחזיר אחד משני עצמים קבועים: <code class="code-tag">true</code> (מופע של המחלקה <code class="code-tag">True</code>) או <code class="code-tag">false</code> (מופע של <code class="code-tag">False</code>). אנחנו שולחים לעצם הבוליאני הודעה עם שני בלוקים: <code class="code-tag">(x &gt; 5) ifTrue: [\'גדול\'] ifFalse: [\'קטן\']</code>. המחלקה <code class="code-tag">True</code> פשוט מריצה את הבלוק הראשון (<code class="code-tag">trueBlock value</code>), והמחלקה <code class="code-tag">False</code> מריצה את השני — פולימורפיזם טהור ללא אף תנאי במעבד!'
+            },
+            basic: {
+                badge: '📖 תצוגה במצב בסיסי',
+                badgeClass: 'text-xs font-black px-2.5 py-0.5 rounded-full bg-indigo-600 text-white',
+                time: 'זמן מומלץ לפרק: 20–30 דק׳',
+                barW: 184,
+                barColor: '#4f46e5',
+                opTheory: '0.22',
+                opCore: '1',
+                opFast: '1',
+                html: '<strong>תחביר תקני לממ"ן:</strong> <code class="code-tag">(condition) ifTrue: [block1] ifFalse: [block2]</code>.<br>שימו לב: שני הארגומנטים חייבים להיות עטופים בסוגריים מרובעים <code class="code-tag">[ ... ]</code> (בלוקים), כדי שרק הענף הנכון ירוץ בזמן ריצה.'
+            },
+            fast: {
+                badge: '⚡ תצוגה במצב מהיר',
+                badgeClass: 'text-xs font-black px-2.5 py-0.5 rounded-full bg-fuchsia-600 text-white',
+                time: 'זמן מומלץ לפרק: 8–12 דק׳',
+                barW: 96,
+                barColor: '#c026d3',
+                opTheory: '0.18',
+                opCore: '0.25',
+                opFast: '1',
+                html: '<strong>חוק ברזל למבחן:</strong> <code class="code-tag">ifTrue:ifFalse:</code> היא הודעת מילת מפתח (קדימות נמוכה מבינרי ואונרי) הנשלחת ל-<code class="code-tag">Boolean</code>. שכחתם סוגריים מרובעים? שגיאה או חישוב מיותר של שני הענפים!'
+            }
+        };
+
+        function runModeSim(modeKey) {
+            const data = MODE_CASES[modeKey] || MODE_CASES.deep;
+            document.querySelectorAll('[data-mode-case]').forEach(btn => {
+                btn.classList.toggle('sim-btn-active', btn.getAttribute('data-mode-case') === modeKey);
+            });
+            document.getElementById('mode-layer-theory').setAttribute('opacity', data.opTheory);
+            document.getElementById('mode-layer-core').setAttribute('opacity', data.opCore);
+            document.getElementById('mode-layer-fast').setAttribute('opacity', data.opFast);
+            const bar = document.getElementById('mode-depth-bar');
+            bar.setAttribute('width', String(data.barW));
+            bar.setAttribute('fill', data.barColor);
+
+            const badge = document.getElementById('mode-badge');
+            badge.textContent = data.badge;
+            badge.className = data.badgeClass;
+            document.getElementById('mode-time').textContent = data.time;
+            document.getElementById('mode-preview-body').innerHTML = data.html;
+        }
+
+        // ============================================================
+        // SIMULATION 3: Smalltalk Precedence Race (Tab 3)
+        // ============================================================
+        const PREC_CASES = {
+            st: {
+                title: 'מצב Smalltalk: כל ההודעות הבינריות שוות בקדימותן — חישוב משמאל לימין',
+                arc: 'M 183 52 Q 242 26 301 52',
+                arcColor: '#7c3aed',
+                pillX: 198,
+                pillColor: '#7c3aed',
+                step1Text: '3 + 4 = 7',
+                step1X: 243,
+                resVal: '35',
+                resBg: '#faf5ff',
+                resStroke: '#7c3aed',
+                resColor: '#4c1d95',
+                step2: 'שלב 1: (3 + 4) ← 7  |  שלב 2: (7 * 5) ← 35 (התשובה הנכונה ב-Smalltalk!)',
+                parenOp: '0',
+                tok1: '#ede9fe', tok2: '#ede9fe', tok3: '#f5f3ff'
+            },
+            math: {
+                title: 'מצב מתמטיקה / Java: לכפל יש קדימות גבוהה יותר על פני חיבור',
+                arc: 'M 301 52 Q 360 26 419 52',
+                arcColor: '#d97706',
+                pillX: 315,
+                pillColor: '#d97706',
+                step1Text: '4 * 5 = 20',
+                step1X: 360,
+                resVal: '23',
+                resBg: '#fffbeb',
+                resStroke: '#d97706',
+                resColor: '#92400e',
+                step2: 'שלב 1: (4 * 5) ← 20  |  שלב 2: (3 + 20) ← 23 (טעות קלאסית במבחן 20906!)',
+                parenOp: '0',
+                tok1: '#f8fafc', tok2: '#fef3c7', tok3: '#fef3c7'
+            },
+            paren: {
+                title: 'תיקון עם סוגריים ב-Smalltalk: סוגריים תמיד מחושבים ראשונים!',
+                arc: 'M 301 52 Q 360 26 419 52',
+                arcColor: '#059669',
+                pillX: 315,
+                pillColor: '#059669',
+                step1Text: '(4 * 5) = 20',
+                step1X: 360,
+                resVal: '23',
+                resBg: '#ecfdf5',
+                resStroke: '#059669',
+                resColor: '#065f46',
+                step2: 'שלב 1: הסוגריים (4 * 5) ← 20  |  שלב 2: 3 + 20 ← 23 (תקני ומדויק!)',
+                parenOp: '1',
+                tok1: '#f8fafc', tok2: '#d1fae5', tok3: '#d1fae5'
+            },
+            reset: {
+                title: 'לחצו על אחד הכפתורים כדי לראות את הבדל הקדימויות שלב-אחר-שלב',
+                arc: 'M 183 52 Q 242 46 301 52',
+                arcColor: '#cbd5e1',
+                pillX: 256,
+                pillColor: '#64748b',
+                step1Text: 'ממתין...',
+                step1X: 301,
+                resVal: '?',
+                resBg: '#f8fafc',
+                resStroke: '#cbd5e1',
+                resColor: '#475569',
+                step2: 'בחרו "הרץ Smalltalk", "השווה למתמטיקה" או "הוסף סוגריים"',
+                parenOp: '0',
+                tok1: '#f5f3ff', tok2: '#f5f3ff', tok3: '#f5f3ff'
+            }
+        };
+
+        function runPrecSim(precKey) {
+            const data = PREC_CASES[precKey] || PREC_CASES.st;
+            document.querySelectorAll('[data-prec-case]').forEach(btn => {
+                btn.classList.toggle('sim-btn-active', btn.getAttribute('data-prec-case') === precKey);
+            });
+
+            document.getElementById('prec-expr-title').textContent = data.title;
+            const arc = document.getElementById('prec-arc-1');
+            arc.setAttribute('d', data.arc);
+            arc.setAttribute('stroke', data.arcColor);
+
+            const pill = document.getElementById('prec-step1-pill');
+            pill.setAttribute('x', String(data.pillX));
+            pill.setAttribute('fill', data.pillColor);
+
+            const s1 = document.getElementById('prec-step1-text');
+            s1.setAttribute('x', String(data.step1X));
+            s1.textContent = data.step1Text;
+
+            const rBox = document.getElementById('prec-res-box');
+            rBox.setAttribute('fill', data.resBg);
+            rBox.setAttribute('stroke', data.resStroke);
+
+            const rVal = document.getElementById('prec-res-val');
+            rVal.textContent = data.resVal;
+            rVal.setAttribute('fill', data.resColor);
+
+            document.getElementById('prec-step2-text').textContent = data.step2;
+            document.getElementById('prec-paren-l').setAttribute('opacity', data.parenOp);
+            document.getElementById('prec-paren-r').setAttribute('opacity', data.parenOp);
+            document.getElementById('tok-box-1').setAttribute('fill', data.tok1);
+            document.getElementById('tok-box-2').setAttribute('fill', data.tok2);
+            document.getElementById('tok-box-3').setAttribute('fill', data.tok3);
+        }
+    </script>
+    <script src="ai_widget.js"></script>
+
+    <!-- Cloudflare Web Analytics -->
+    <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'
+        data-cf-beacon='{"token": "c8628b533416460cbb4be9e1b68a786d"}'></script>
+    <!-- End Cloudflare Web Analytics -->
+</body>
+
+</html>
