@@ -16,7 +16,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="theme-manager.js"></script>
-    <script src="course-modals.js?v=20261130"></script>
+    <script src="course-modals.js?v=20261228"></script>
     <!-- Google Fonts: Heebo & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1760,12 +1760,14 @@
                     }
 
                     const shouldShow = (
+                        window.__courseModalScheduledThisLoad !== true &&
                         state.visits >= CONFIG.minVisitToShow &&
                         state.shownCount < CONFIG.maxShows &&
                         state.lastShownDay !== today
                     );
 
                     if (shouldShow) {
+                        window.__chromeExtPopupShownThisLoad = true;
                         state.shownCount += 1;
                         state.lastShownDay = today;
                     }
